@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050B18">
+<title>DATA DETECTIVE · The Story Behind the Numbers</title>
+<style>
+:root{
+  --bg:#050B18; --navy:#071224; --navy2:#0C1B36; --navy3:#13264A;
+  --red:#EB1700; --red2:#FF4B33; --dred:#9B1C1C; --green:#2BB673; --amber:#F2A51A; --blue:#8FD3FF;
+  --paper:#F4F2EE; --paper2:#E7E4DE; --ink:#12203B; --ink2:#43506A; --muted:#8C9BB7; --line:rgba(255,255,255,.09);
+  --f-display:"Aptos Display","Aptos","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,sans-serif;
+  --f-body:"Aptos","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
+  --f-mono:"Aptos Mono","Cascadia Mono","Courier New",ui-monospace,monospace;
+  --r:18px; --paper-tex:none;
+  --shadow:0 30px 80px -20px rgba(0,0,0,.65),0 8px 24px -8px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:#E9EEF8;font-family:var(--f-body);-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:10px}
+#bg,#bg2d{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+#bg2d{display:none}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(120% 90% at 50% 40%,transparent 35%,rgba(3,7,16,.55) 70%,rgba(2,5,12,.92) 100%),
+             linear-gradient(180deg,rgba(5,11,24,.15),rgba(5,11,24,.55));}
+.scan{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;
+  background:repeating-linear-gradient(0deg,#fff 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
+#app{position:fixed;inset:0;z-index:2;overflow:hidden}
+.screen{position:absolute;inset:0;display:none;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.screen.active{display:block;animation:screenIn .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes screenIn{from{opacity:0;transform:translateY(14px) scale(.99)}to{opacity:1;transform:none}}
+.mono{font-family:var(--f-mono);letter-spacing:.08em;text-transform:uppercase;font-size:.72rem}
+.kicker{display:inline-flex;align-items:center;gap:.6rem;color:var(--blue)}
+.kicker .dot{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px rgba(235,23,0,.18),0 0 18px var(--red);animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.35}}
+.glass{background:linear-gradient(180deg,rgba(16,30,58,.78),rgba(8,17,36,.82));border:1px solid var(--line);border-radius:var(--r);
+  backdrop-filter:blur(16px) saturate(130%);-webkit-backdrop-filter:blur(16px) saturate(130%);box-shadow:var(--shadow)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;padding:.95rem 1.5rem;border-radius:14px;font-weight:700;letter-spacing:.01em;
+  transition:transform .18s ease,box-shadow .25s ease,background .25s ease,opacity .2s;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.btn:active{transform:translateY(1px) scale(.98)}
+.btn-primary{background:linear-gradient(180deg,#FF2A12,#C81400);color:#fff;box-shadow:0 10px 30px -8px rgba(235,23,0,.7),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn-primary:hover{box-shadow:0 14px 40px -8px rgba(235,23,0,.9),inset 0 1px 0 rgba(255,255,255,.3);transform:translateY(-1px)}
+.btn-ghost{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#E9EEF8}
+.btn-ghost:hover{background:rgba(255,255,255,.11)}
+.btn-blue{background:linear-gradient(180deg,#2C6FD6,#1C4FA8);color:#fff;box-shadow:0 10px 30px -10px rgba(60,130,255,.7)}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.icon{width:18px;height:18px;flex:none}
+
+/* ---------- INTRO ---------- */
+.intro{min-height:100%;display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(20px,4vw,60px);align-items:center;padding:clamp(20px,5vw,72px);max-width:1440px;margin:0 auto}
+.hero h1{font-family:var(--f-display);font-weight:800;font-size:clamp(2.8rem,7.4vw,6.4rem);line-height:.88;letter-spacing:-.035em;margin:1.1rem 0 .9rem;
+  background:linear-gradient(180deg,#fff 30%,#AFC3E6);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 10px 40px rgba(0,0,0,.5))}
+.hero h1 span{display:block;color:var(--red);-webkit-text-fill-color:var(--red);background:none}
+.hero .sub{font-family:var(--f-display);font-size:clamp(1.1rem,2vw,1.5rem);font-weight:600;color:#DCE5F5}
+.hero .tag{margin-top:1.4rem;font-size:clamp(1rem,1.5vw,1.2rem);color:var(--muted);max-width:34ch;line-height:1.5}
+.hero .tag b{color:#fff}
+.journey{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:2rem;max-width:560px}
+.journey span{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;padding:.42rem .6rem;border-radius:8px;border:1px solid rgba(143,211,255,.25);color:var(--blue);background:rgba(143,211,255,.06)}
+.journey i{color:var(--red);font-style:normal;align-self:center;font-size:.8rem}
+.case{position:relative;padding:0;overflow:hidden}
+.case-tab{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.3rem;border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(235,23,0,.18),transparent 60%)}
+.case-tab .conf{color:#fff;background:var(--red);padding:.3rem .55rem;border-radius:6px;font-weight:700}
+.tabs{display:flex;gap:.25rem;padding:.7rem .9rem 0;flex-wrap:wrap}
+.tabs button{padding:.6rem .85rem;border-radius:10px 10px 0 0;color:var(--muted);font-weight:600;font-size:.9rem;border-bottom:2px solid transparent}
+.tabs button.on{color:#fff;border-bottom-color:var(--red);background:rgba(255,255,255,.04)}
+.tabpanes{padding:1.2rem 1.4rem 1.4rem;max-height:min(52vh,520px);overflow:auto}
+.tabpane{display:none;animation:fadeUp .45s ease}
+.tabpane.on{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.tabpane p{color:#C9D4E8;line-height:1.6;margin-bottom:.8rem}
+.tabpane h4{font-family:var(--f-display);font-size:1.05rem;margin:1rem 0 .5rem;color:#fff}
+.qlist{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.6rem 0 1rem}
+.qlist div{padding:.75rem .9rem;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-weight:700}
+.qlist div small{display:block;font-family:var(--f-mono);color:var(--red2);font-size:.62rem;letter-spacing:.12em;margin-bottom:.2rem}
+.warn{border-left:3px solid var(--amber);padding:.7rem .9rem;background:rgba(242,165,26,.08);border-radius:0 10px 10px 0;color:#F6DDA8;line-height:1.5;font-size:.95rem}
+.objs{list-style:none;display:grid;gap:.45rem}
+.objs li{display:flex;gap:.7rem;align-items:flex-start;color:#C9D4E8;line-height:1.45}
+.objs li b{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:rgba(235,23,0,.15);color:var(--red2);font-family:var(--f-mono);font-size:.75rem}
+.chars{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.char{display:flex;gap:.8rem;padding:.85rem;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.char svg{flex:none;width:52px;height:52px}
+.char h5{font-size:.98rem;color:#fff}
+.char em{font-style:normal;font-family:var(--f-mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
+.char p{font-size:.86rem;margin:.3rem 0 0;color:#AFBCD3;line-height:1.4}
+table.t{width:100%;border-collapse:collapse;font-size:.9rem}
+table.t th,table.t td{padding:.55rem .6rem;border-bottom:1px solid var(--line);text-align:left}
+table.t th{font-family:var(--f-mono);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+table.t td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.etypes{display:grid;gap:.45rem}
+.etype{display:flex;gap:.7rem;align-items:center;font-size:.9rem;color:#C9D4E8}
+.chip{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .55rem;border-radius:7px;font-family:var(--f-mono);font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;border:1.5px solid currentColor}
+.c-green{color:#4FD98F}.c-amber{color:#F7B83D}.c-dred{color:#FF6B5E}.c-blue{color:var(--blue)}.c-gray{color:#B7C2D6}.c-red{color:var(--red2)}
+.keys{display:flex;flex-wrap:wrap;gap:.5rem}
+.keys span{font-size:.82rem;color:#AFBCD3}
+kbd{font-family:var(--f-mono);font-size:.7rem;padding:.15rem .4rem;border-radius:5px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-bottom-width:2px;color:#fff}
+.start-row{display:flex;gap:.8rem;align-items:flex-end;padding:1.1rem 1.4rem;border-top:1px solid var(--line);flex-wrap:wrap;background:rgba(0,0,0,.15)}
+.field{flex:1;min-width:180px}
+.field label{display:block;margin-bottom:.4rem;color:var(--muted)}
+.field input{width:100%;padding:.9rem 1rem;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:#fff;font:inherit;font-size:1rem}
+.field input::placeholder{color:#6F7E9A}
+.sess{color:var(--muted);margin-top:.9rem}
+.sess b{color:#fff}
+
+/* ---------- HUD ---------- */
+.hud{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:1rem;padding:.7rem clamp(12px,2vw,24px);
+  background:linear-gradient(180deg,rgba(5,11,24,.92),rgba(5,11,24,.72));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:.6rem;font-family:var(--f-display);font-weight:800;letter-spacing:.02em;white-space:nowrap}
+.brand svg{width:30px;height:30px}
+.brand small{display:block;font-family:var(--f-mono);font-size:.58rem;color:var(--muted);letter-spacing:.14em;font-weight:500}
+.progress{flex:1;display:flex;align-items:center;justify-content:center;gap:0;min-width:0}
+.pnode{position:relative;display:flex;flex-direction:column;align-items:center;gap:.25rem;min-width:44px}
+.pnode .b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-mono);font-size:.7rem;font-weight:700;border:1.5px solid rgba(255,255,255,.2);color:var(--muted);background:rgba(255,255,255,.03);transition:all .4s}
+.pnode.cur .b{border-color:var(--red);color:#fff;background:rgba(235,23,0,.2);box-shadow:0 0 0 5px rgba(235,23,0,.15),0 0 22px rgba(235,23,0,.6)}
+.pnode.done .b{border-color:var(--green);background:var(--green);color:#04210F}
+.pnode .l{font-size:.6rem;font-family:var(--f-mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase;white-space:nowrap}
+.pnode.cur .l{color:#fff}
+.pline{height:2px;flex:0 1 46px;background:rgba(255,255,255,.12);margin-bottom:1.1rem;position:relative;overflow:hidden}
+.pline.done::after{content:"";position:absolute;inset:0;background:var(--green);animation:grow .6s ease forwards;transform-origin:left}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.stats{display:flex;align-items:center;gap:.5rem}
+.stat{display:flex;flex-direction:column;align-items:flex-end;padding:0 .5rem}
+.stat b{font-family:var(--f-mono);font-size:1.05rem;font-variant-numeric:tabular-nums;color:#fff}
+.stat span{font-family:var(--f-mono);font-size:.55rem;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.hbtn{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);position:relative;transition:background .2s}
+.hbtn:hover{background:rgba(255,255,255,.12)}
+.hbtn .badge{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:var(--amber);color:#2A1A00;font-size:.62rem;font-weight:800;display:grid;place-items:center;padding:0 4px}
+.hbtn.board-toggle{display:none}
+
+/* ---------- GAME LAYOUT ---------- */
+.game-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;padding:22px clamp(12px,2vw,28px) 40px;max-width:1500px;margin:0 auto;align-items:start}
+#stage{min-width:0}
+.mcard{padding:clamp(18px,2.6vw,34px);position:relative;overflow:hidden}
+.mcard::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--red),transparent 70%)}
+.mhead{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}
+.mhead h2{font-family:var(--f-display);font-size:clamp(1.5rem,2.8vw,2.2rem);letter-spacing:-.02em;line-height:1.05;margin-top:.35rem}
+.steps-ind{display:flex;gap:.35rem}
+.steps-ind i{width:26px;height:5px;border-radius:3px;background:rgba(255,255,255,.14)}
+.steps-ind i.on{background:var(--red)}
+.steps-ind i.ok{background:var(--green)}
+.instr{margin:1rem 0 .4rem;color:#AFC0DC;line-height:1.5}
+.question{font-family:var(--f-display);font-size:clamp(1.15rem,2vw,1.45rem);font-weight:700;color:#fff;margin:.3rem 0 1.1rem;line-height:1.3}
+.exrow{display:flex;gap:.5rem;flex-wrap:wrap;margin:.9rem 0 .2rem}
+.exbtn{display:inline-flex;align-items:center;gap:.45rem;padding:.5rem .75rem;border-radius:10px;border:1px dashed rgba(143,211,255,.45);color:var(--blue);font-size:.82rem;font-weight:600;background:rgba(143,211,255,.06)}
+.exbtn:hover{background:rgba(143,211,255,.14)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{position:relative;text-align:left;padding:1.05rem 1.1rem 1.05rem 3.6rem;border-radius:14px;background:var(--paper);background-image:var(--paper-tex);color:var(--ink);font-weight:600;line-height:1.4;
+  box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 12px 24px -14px rgba(0,0,0,.8);transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s,opacity .3s;min-height:76px}
+.opt:hover{transform:translateY(-3px) rotate(-.2deg);box-shadow:0 18px 30px -14px rgba(0,0,0,.9),0 0 0 2px rgba(143,211,255,.6)}
+.opt .L{position:absolute;left:1rem;top:1rem;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--ink);color:#fff;font-family:var(--f-mono);font-weight:700;font-size:.8rem}
+.opt.wrong{background:#E9DCDA;color:#7B2A22;opacity:.75;pointer-events:none;animation:shake .45s}
+.opt.wrong .L{background:var(--dred)}
+.opt.right{background:#DFF4E8;box-shadow:0 0 0 3px var(--green),0 18px 40px -16px rgba(43,182,115,.7);pointer-events:none}
+.opt.right .L{background:var(--green)}
+.opts.locked .opt:not(.right){opacity:.45;pointer-events:none}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.fb{margin-top:1rem;padding:1rem 1.1rem;border-radius:14px;display:flex;gap:.8rem;align-items:flex-start;line-height:1.5;animation:fadeUp .4s ease}
+.fb.bad{background:rgba(155,28,28,.18);border:1px solid rgba(255,107,94,.35);color:#FFD3CD}
+.fb.good{background:rgba(43,182,115,.13);border:1px solid rgba(79,217,143,.4);color:#D3F7E3}
+.fb.info{background:rgba(143,211,255,.08);border:1px solid rgba(143,211,255,.3);color:#D8EEFF}
+.fb b{color:#fff}
+.explain{margin-top:1.2rem;padding:1.2rem 1.3rem;border-radius:16px;background:var(--paper);background-image:var(--paper-tex);color:var(--ink);position:relative;animation:fadeUp .5s ease;box-shadow:0 20px 50px -20px rgba(0,0,0,.9)}
+.explain .mono{color:var(--red)}
+.explain p{margin-top:.45rem;line-height:1.55;color:var(--ink2)}
+.explain p strong{color:var(--ink)}
+.explain .core{margin-top:.8rem;padding:.8rem .9rem;border-left:4px solid var(--red);background:#fff;border-radius:0 10px 10px 0;font-weight:700;color:var(--ink)}
+.next-row{display:flex;justify-content:flex-end;margin-top:1.1rem;gap:.6rem;flex-wrap:wrap}
+
+/* exhibit inline table */
+.exA{width:100%;border-collapse:separate;border-spacing:0;font-size:.92rem;background:var(--paper);background-image:var(--paper-tex);color:var(--ink);border-radius:14px;overflow:hidden}
+.exA th{background:var(--ink);color:#fff;font-family:var(--f-mono);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;padding:.65rem .7rem;text-align:right}
+.exA th:first-child,.exA td:first-child{text-align:left}
+.exA td{padding:.6rem .7rem;border-bottom:1px solid #DCD8D0;text-align:right;font-variant-numeric:tabular-nums}
+.exA td:first-child{font-weight:600}
+.exA tr:hover td{background:#FFF7D6}
+.exA td.ch{font-family:var(--f-mono);font-weight:700}
+.notes{font-size:.82rem;color:#AFBCD3;margin-top:.7rem;line-height:1.55}
+.notes b{color:#fff}
+
+/* classify */
+.pool{display:flex;flex-wrap:wrap;gap:10px;min-height:64px;padding:12px;border-radius:14px;border:1.5px dashed rgba(255,255,255,.18);background:rgba(255,255,255,.025);margin-bottom:14px}
+.pool:empty::after{content:"All clues placed — check your classification.";color:var(--muted);font-size:.85rem;align-self:center;padding:.4rem}
+.clue{max-width:100%;text-align:left;padding:.75rem .9rem .75rem 2.1rem;border-radius:11px;background:var(--paper);background-image:var(--paper-tex);color:var(--ink);font-weight:600;font-size:.9rem;line-height:1.35;position:relative;
+  box-shadow:0 10px 18px -12px rgba(0,0,0,.9);touch-action:none;transition:transform .15s,box-shadow .15s;user-select:none;-webkit-user-select:none}
+.clue::before{content:"";position:absolute;left:.8rem;top:.95rem;width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px rgba(235,23,0,.2)}
+.clue:hover{transform:translateY(-2px)}
+.clue.sel{box-shadow:0 0 0 3px var(--blue),0 14px 28px -10px rgba(143,211,255,.5);transform:translateY(-3px)}
+.clue.bad{animation:shake .45s;box-shadow:0 0 0 3px #FF6B5E}
+.clue.locked{pointer-events:none;background:#E5F5EC}
+.clue.locked::before{background:var(--green);box-shadow:0 0 0 3px rgba(43,182,115,.25)}
+.clue .cfb{display:block;font-weight:500;font-size:.78rem;color:#2C6B4A;margin-top:.35rem}
+.ghost{position:fixed;z-index:999;pointer-events:none;opacity:.92;transform:rotate(-2deg) scale(1.03);box-shadow:0 30px 50px -10px rgba(0,0,0,.8)}
+.bins{display:grid;gap:12px}
+.bins.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.bins.c4{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:1300px){.bins.c4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:680px){.bins.c3,.bins.c4{grid-template-columns:1fr}}
+.bin{border-radius:14px;padding:.8rem;min-height:120px;background:rgba(255,255,255,.035);border:1.5px solid rgba(255,255,255,.1);transition:all .2s;display:flex;flex-direction:column;gap:8px;cursor:pointer}
+.bin.hot{background:rgba(143,211,255,.1);border-color:var(--blue);transform:scale(1.01)}
+.bin header{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.2rem}
+.bin header kbd{opacity:.7}
+.bin .def{font-size:.74rem;color:var(--muted);line-height:1.35;margin-bottom:.2rem}
+.bin .clue{width:100%}
+
+/* visuals */
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vopt{position:relative;border-radius:16px;overflow:hidden;background:var(--paper);text-align:left;color:var(--ink);transition:transform .2s,box-shadow .2s;box-shadow:0 14px 30px -16px rgba(0,0,0,.9)}
+.vopt:hover{transform:translateY(-3px);box-shadow:0 20px 40px -16px rgba(0,0,0,.95),0 0 0 2px rgba(143,211,255,.6)}
+.vopt svg{display:block;width:100%;height:auto;background:#fff}
+.vopt .cap{padding:.7rem .9rem;font-weight:700;display:flex;gap:.6rem;align-items:center;border-top:1px solid #E3DFD8}
+.vopt .cap .L{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--ink);color:#fff;font-family:var(--f-mono);font-size:.75rem}
+.vopt.wrong{opacity:.55;pointer-events:none;animation:shake .45s}
+.vopt.wrong .cap .L{background:var(--dred)}
+.vopt.right{box-shadow:0 0 0 3px var(--green),0 20px 50px -16px rgba(43,182,115,.6);pointer-events:none}
+.vopt.right .cap .L{background:var(--green)}
+.vgrid.locked .vopt:not(.right){opacity:.4;pointer-events:none}
+
+/* story */
+.story{display:grid;gap:14px}
+.srow{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:stretch}
+.slabel{border-radius:14px;padding:.9rem;background:linear-gradient(160deg,rgba(235,23,0,.22),rgba(235,23,0,.05));border:1px solid rgba(235,23,0,.35);display:flex;flex-direction:column;justify-content:center}
+.slabel b{font-family:var(--f-display);font-size:1.15rem}
+.slabel small{color:#F3C2BA;font-size:.74rem;margin-top:.2rem;line-height:1.3}
+.scards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.scard{text-align:left;padding:.85rem .9rem;border-radius:12px;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.12);font-size:.88rem;line-height:1.4;color:#DCE5F5;transition:all .2s}
+.scard:hover{background:rgba(255,255,255,.1)}
+.scard.sel{background:var(--paper);color:var(--ink);border-color:var(--blue);box-shadow:0 0 0 2px var(--blue);font-weight:600}
+.scard.ok{background:#E2F5EA;color:#0F3B25;border-color:var(--green);box-shadow:0 0 0 2px var(--green);pointer-events:none;font-weight:600}
+.scard.no{animation:shake .45s;border-color:#FF6B5E}
+.srow.solved .scard:not(.ok){opacity:.3;pointer-events:none}
+.srow .rowfb{grid-column:2;font-size:.84rem;color:#FFC9C2;margin-top:-4px;animation:fadeUp .3s}
+.narr{font-family:var(--f-display);font-size:1.05rem;line-height:1.6;color:var(--ink)}
+.narr p{margin:.5rem 0;color:var(--ink)}
+.narr b{color:var(--red);font-family:var(--f-mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;display:block}
+
+/* briefing */
+.brief{display:grid;gap:12px}
+.bcrit{border-radius:14px;padding:.9rem;background:rgba(255,255,255,.035);border:1px solid var(--line)}
+.bcrit header{display:flex;justify-content:space-between;gap:.5rem;margin-bottom:.6rem;align-items:center}
+.bcrit header b{font-size:.95rem}
+.bpair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bres{font-family:var(--f-mono);font-size:.72rem;font-weight:700;letter-spacing:.08em}
+
+/* board */
+#board{position:sticky;top:86px;padding:1.1rem;max-height:calc(100vh - 110px);overflow:auto}
+#board h3{font-family:var(--f-display);font-size:1.15rem;display:flex;align-items:center;justify-content:space-between}
+.bwrap{position:relative;margin-top:1rem;padding-left:22px}
+.bwrap::before{content:"";position:absolute;left:7px;top:12px;bottom:12px;width:2px;background:repeating-linear-gradient(180deg,var(--red) 0 6px,transparent 6px 11px);opacity:.7}
+.bsec{position:relative;margin-bottom:12px;border-radius:12px;padding:.8rem .9rem;background:rgba(255,255,255,.03);border:1px dashed rgba(255,255,255,.14);transition:all .5s}
+.bsec::before{content:"";position:absolute;left:-21px;top:14px;width:12px;height:12px;border-radius:50%;background:#2A3A5C;border:2px solid var(--bg)}
+.bsec .mono{color:var(--muted)}
+.bsec p{font-size:.84rem;color:#6F7E9A;margin-top:.35rem;line-height:1.45}
+.bsec.on{background:var(--paper);background-image:var(--paper-tex);border:1px solid transparent;box-shadow:0 16px 30px -18px rgba(0,0,0,.9);transform:rotate(-.4deg)}
+.bsec.on:nth-child(even){transform:rotate(.4deg)}
+.bsec.on::before{background:var(--red);box-shadow:0 0 0 4px rgba(235,23,0,.25),0 0 14px var(--red)}
+.bsec.on .mono{color:var(--red)}
+.bsec.on p{color:var(--ink);font-weight:500}
+.bsec.flash{animation:flash 1.2s ease}
+@keyframes flash{0%{box-shadow:0 0 0 0 rgba(143,211,255,.9)}100%{box-shadow:0 0 0 18px rgba(143,211,255,0)}}
+.bsec .mini{position:absolute;right:8px;top:8px;transform:rotate(8deg) scale(.62);transform-origin:top right}
+.board-closed{position:relative;margin-top:.6rem;text-align:center}
+
+/* stamps */
+.stamp{display:inline-block;font-family:var(--f-mono);font-weight:800;letter-spacing:.14em;text-transform:uppercase;padding:.45rem .8rem;border:3px double currentColor;border-radius:8px;filter:url(#grunge);font-size:1rem}
+.stamp.big{font-size:clamp(1.5rem,4vw,2.6rem);padding:.6rem 1.2rem;border-width:6px}
+.stamp-in{animation:stampIn .55s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stampIn{0%{opacity:0;transform:scale(2.6) rotate(-14deg)}60%{opacity:1}100%{opacity:1;transform:scale(1) rotate(-8deg)}}
+
+/* overlay */
+.overlay{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(3,7,16,.66);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.overlay.on{display:flex;animation:fade .35s ease}
+@keyframes fade{from{opacity:0}}
+.modal{width:min(920px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:clamp(18px,3vw,34px);position:relative;animation:pop .45s cubic-bezier(.2,1.2,.3,1)}
+@keyframes pop{from{opacity:0;transform:translateY(20px) scale(.97)}}
+.mclose{position:absolute;top:14px;right:14px}
+.mi-num{font-family:var(--f-display);font-weight:900;font-size:clamp(4rem,12vw,8rem);line-height:.8;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1.5px rgba(235,23,0,.85);opacity:.9}
+.mi-title{font-family:var(--f-display);font-size:clamp(1.8rem,4.4vw,3rem);font-weight:800;letter-spacing:-.025em;margin:.4rem 0 .6rem}
+.mi-msg{font-family:var(--f-display);font-size:clamp(1.05rem,1.8vw,1.3rem);line-height:1.5;color:#DCE5F5;border-left:3px solid var(--red);padding-left:1rem;max-width:62ch}
+.mi-meta{display:flex;gap:.6rem;flex-wrap:wrap;margin:1.2rem 0}
+.mi-meta span{padding:.45rem .7rem;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.speech{display:flex;gap:.9rem;align-items:flex-start;margin-top:.8rem;animation:fadeUp .5s ease both}
+.speech svg{width:48px;height:48px;flex:none}
+.speech .bub{position:relative;padding:.8rem 1rem;border-radius:4px 14px 14px 14px;background:var(--paper);color:var(--ink);line-height:1.45;font-weight:500;box-shadow:0 12px 24px -14px rgba(0,0,0,.9)}
+.speech .bub small{display:block;font-family:var(--f-mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin-bottom:.2rem;font-weight:700}
+.unlock{text-align:center;padding-top:clamp(10px,3vw,30px)}
+.unlock .pts{font-family:var(--f-display);font-weight:900;font-size:clamp(3rem,9vw,5.5rem);line-height:1;margin:1rem 0 .2rem;background:linear-gradient(180deg,#fff,#9EC0EA);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ecard{margin:1.2rem auto 0;max-width:620px;text-align:left;padding:1.2rem 1.3rem;border-radius:16px;background:var(--paper);background-image:var(--paper-tex);color:var(--ink);box-shadow:0 30px 60px -20px rgba(0,0,0,.9);transform:rotate(-.6deg);animation:cardIn .7s .25s cubic-bezier(.2,1.2,.3,1) both;position:relative}
+@keyframes cardIn{from{opacity:0;transform:translateY(40px) rotate(4deg)}}
+.ecard .mono{color:var(--red)}
+.ecard p{margin-top:.4rem;line-height:1.55;font-weight:500}
+.ecard .pin{position:absolute;top:-9px;left:50%;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FF8A7A,#B51200);box-shadow:0 4px 6px rgba(0,0,0,.5)}
+.ex-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin:1rem 0}
+.ex-tabs button{padding:.55rem .85rem;border-radius:10px;border:1px solid var(--line);color:var(--muted);font-weight:600;font-size:.88rem}
+.ex-tabs button.on{background:var(--red);border-color:var(--red);color:#fff}
+.quote{padding:1rem 1.1rem;border-radius:4px 14px 14px 14px;background:var(--paper);background-image:var(--paper-tex);color:var(--ink);margin-bottom:.7rem;font-family:var(--f-display);font-size:1.02rem;line-height:1.5;position:relative;padding-left:2.6rem}
+.quote::before{content:"\201C";position:absolute;left:.8rem;top:.3rem;font-size:2.4rem;color:var(--red);font-weight:900}
+.ops{list-style:none;display:grid;gap:.5rem}
+.ops li{padding:.8rem 1rem;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);display:flex;gap:.7rem;align-items:center}
+.ops li::before{content:"";width:8px;height:8px;flex:none;border-radius:2px;background:var(--blue);transform:rotate(45deg)}
+.req{font-family:var(--f-display);font-size:clamp(1.4rem,3vw,2rem);font-weight:800;padding:1.4rem;border-radius:16px;background:var(--paper);background-image:var(--paper-tex);color:var(--ink);text-align:center;border:2px solid var(--red)}
+.hintbox{padding:1rem 1.1rem;border-radius:14px;background:rgba(242,165,26,.09);border:1px solid rgba(242,165,26,.35);color:#F8DFA8;margin-top:.7rem;line-height:1.5;display:flex;gap:.7rem}
+
+/* END */
+.end{max-width:1280px;margin:0 auto;padding:clamp(18px,4vw,56px)}
+.end-top{display:grid;grid-template-columns:1fr 1.1fr;gap:24px;align-items:stretch}
+.verdict{padding:clamp(20px,3vw,36px);position:relative;overflow:hidden}
+.verdict h1{font-family:var(--f-display);font-size:clamp(2rem,5vw,3.6rem);line-height:.95;letter-spacing:-.03em;margin:1rem 0 .7rem}
+.verdict p{color:#C9D4E8;line-height:1.6;max-width:52ch}
+.ring{display:flex;align-items:center;gap:1.4rem;margin:1.2rem 0}
+.ring svg{width:150px;height:150px;flex:none}
+.kstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:1rem}
+.kstat{padding:.8rem;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.kstat b{display:block;font-family:var(--f-mono);font-size:1.3rem;color:#fff}
+.kstat span{font-family:var(--f-mono);font-size:.58rem;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.breakdown{display:grid;gap:.55rem;margin-top:1rem}
+.brow{display:grid;grid-template-columns:150px 1fr 60px;gap:.7rem;align-items:center;font-size:.85rem}
+.bar{height:9px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--red),#FF7A5C);width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.brow .v{text-align:right;font-family:var(--f-mono);font-weight:700}
+.register{padding:clamp(20px,3vw,34px);display:flex;flex-direction:column;gap:1rem}
+.register h2{font-family:var(--f-display);font-size:1.6rem}
+.codebox{font-family:var(--f-mono);font-size:.9rem;line-height:1.6;padding:1rem 1.1rem;border-radius:12px;background:#02060F;border:1px solid rgba(143,211,255,.3);color:#9FE2B8;word-break:break-all;user-select:all;-webkit-user-select:all;box-shadow:inset 0 0 30px rgba(43,182,115,.08)}
+.reg-steps{list-style:none;display:grid;gap:.6rem;counter-reset:s}
+.reg-steps li{counter-increment:s;display:flex;gap:.8rem;align-items:flex-start;color:#C9D4E8;line-height:1.45}
+.reg-steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;font-weight:800;font-size:.85rem}
+.reg-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.reg-btns .btn{padding:1.1rem 1rem;font-size:1rem}
+.btn-copy{background:#fff;color:var(--ink);box-shadow:0 12px 30px -12px rgba(255,255,255,.4)}
+.btn-copy.done{background:var(--green);color:#04210F}
+.learn{margin-top:28px}
+.learn h3,.end h3{font-family:var(--f-display);font-size:1.4rem;margin-bottom:1rem}
+.lgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.lcard{padding:1.2rem;border-radius:16px;background:var(--paper);background-image:var(--paper-tex);color:var(--ink);box-shadow:0 20px 40px -20px rgba(0,0,0,.9);position:relative;animation:cardIn .6s both}
+.lcard .n{font-family:var(--f-display);font-weight:900;font-size:2.2rem;color:var(--red);line-height:1}
+.lcard h4{font-family:var(--f-display);font-size:1.05rem;margin:.4rem 0;letter-spacing:.02em}
+.lcard p{font-size:.9rem;line-height:1.5;color:var(--ink2)}
+.chain{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:center;margin:28px 0 8px;padding:1.4rem;border-radius:18px}
+.chain span{font-family:var(--f-display);font-weight:800;font-size:clamp(1rem,2.4vw,1.6rem);letter-spacing:.04em}
+.chain i{color:var(--red);font-style:normal;font-size:1.4rem}
+.closing{text-align:center;color:var(--muted);line-height:1.7;margin:0 auto 2rem;max-width:60ch}
+.closing b{color:#fff}
+
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;z-index:80;padding:.8rem 1.1rem;border-radius:12px;background:#0E1D3A;border:1px solid rgba(255,255,255,.15);box-shadow:var(--shadow);transition:all .35s;font-weight:600;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* responsive */
+@media (max-width:1100px){
+  .game-grid{grid-template-columns:1fr}
+  #board{position:fixed;top:0;right:0;bottom:0;width:min(380px,92vw);max-height:none;z-index:40;border-radius:18px 0 0 18px;transform:translateX(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+  #board.open{transform:none}
+  .hbtn.board-toggle{display:grid}
+  .end-top{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+  .intro{grid-template-columns:1fr;padding-top:28px}
+  .hero h1{font-size:clamp(2.6rem,13vw,4.4rem)}
+  .tabpanes{max-height:none}
+  .pnode .l{display:none}.pline{margin-bottom:0;flex-basis:18px}.pnode{min-width:30px}.pnode .b{width:26px;height:26px}
+  .brand small,.brand .bt{display:none}
+  .lgrid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:680px){
+  .opts,.vgrid,.bpair,.qlist,.chars{grid-template-columns:1fr}
+  .srow{grid-template-columns:1fr}.srow .rowfb{grid-column:1}
+  .scards{grid-template-columns:1fr}
+  .hud{gap:.4rem;padding:.55rem .6rem}
+  .stat{padding:0 .2rem}.stat b{font-size:.9rem}
+  .hbtn{width:36px;height:36px;border-radius:10px}
+  .progress{display:none}
+  .lgrid,.reg-btns,.kstats{grid-template-columns:1fr}
+  .brow{grid-template-columns:110px 1fr 50px}
+  .exA{font-size:.78rem}.exA td,.exA th{padding:.45rem .4rem}
+  .ring svg{width:110px;height:110px}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<canvas id="bg2d" aria-hidden="true"></canvas>
+<div class="vignette"></div><div class="scan"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="grunge"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.5" result="m"/>
+    <feComposite in="SourceGraphic" in2="m" operator="in"/></filter>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5Z" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="9" r="1.6" fill="currentColor"/><circle cx="16" cy="14" r="1.6" fill="currentColor"/><path d="M8 9l8 5" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 2"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4Z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4Z" fill="currentColor"/><path d="m16 9 6 6M22 9l-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" fill="none" stroke="currentColor" stroke-width="1.9"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12 20 4l-5 16-3-7Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-logo" viewBox="0 0 40 40"><circle cx="17" cy="17" r="11" fill="none" stroke="#fff" stroke-width="3"/><path d="M25 25l9 9" stroke="#EB1700" stroke-width="4.5" stroke-linecap="round"/><path d="M11 21v-4M15 21v-8M19 21v-6M23 21v-3" stroke="#8FD3FF" stroke-width="2.4" stroke-linecap="round"/></symbol>
+</svg>
+
+<main id="app">
+  <!-- INTRO -->
+  <section id="screen-intro" class="screen active" aria-label="Introduction">
+    <div class="intro">
+      <div class="hero">
+        <div class="kicker mono"><span class="dot"></span>GLE Data Investigation Unit · Case NOVA-27</div>
+        <h1>DATA<span>DETECTIVE</span></h1>
+        <div class="sub">The Story Behind the Numbers</div>
+        <p class="tag"><b>The data is visible. The story is hidden.</b><br>Investigate the evidence, separate facts from assumptions and turn the numbers into a story leadership can act on.</p>
+        <div class="journey" aria-label="Learning journey">
+          <span>Decision</span><i>›</i><span>Data</span><i>›</i><span>Signal</span><i>›</i><span>Drivers</span><i>›</i><span>Visual</span><i>›</i><span>Story</span><i>›</i><span>Business Impact</span><i>›</i><span>Action</span><i>›</i><span>Decision</span>
+        </div>
+      </div>
+      <div class="case glass">
+        <div class="case-tab"><span class="mono">Confidential Case File · CASE NOVA-27</span><span class="mono conf">Confidential</span></div>
+        <div class="tabs" role="tablist">
+          <button class="on" data-tab="t-case" role="tab">The Case</button>
+          <button data-tab="t-mission" role="tab">Your Mission</button>
+          <button data-tab="t-chars" role="tab">Characters</button>
+          <button data-tab="t-rules" role="tab">Rules</button>
+        </div>
+        <div class="tabpanes">
+          <div class="tabpane on" id="t-case">
+            <p>GLE is preparing an important update for the <b>Global Learning Leadership Council</b>. A fictional learning initiative, the <b>Nova Skills Program</b>, was first presented as a success: more employees were invited, attended and completed the program.</p>
+            <p>A deeper review has revealed additional signals that could completely change how the results are interpreted. Leadership must decide whether Nova should expand to <b>1,000 learners</b> in the next cycle — and the report contains plenty of data, but the story is still unclear.</p>
+            <div class="warn">Be careful. Not every clue is a fact. Not every correlation is a cause. And not every interesting number belongs in the final story.</div>
+          </div>
+          <div class="tabpane" id="t-mission">
+            <p>You are a member of the <b>GLE Data Investigation Unit</b>. <b>Uncover the story hidden behind the numbers before leadership makes the wrong decision.</b> Your mission is not to report every metric. It is to answer:</p>
+            <div class="qlist">
+              <div><small>01</small>What happened?</div><div><small>02</small>Why might it be happening?</div>
+              <div><small>03</small>Why does it matter?</div><div><small>04</small>What should leadership do next?</div>
+            </div>
+            <h4>You will practice how to</h4>
+            <ul class="objs">
+              <li><b>1</b>Start with the decision you are trying to influence.</li>
+              <li><b>2</b>Identify the signal that matters among multiple metrics.</li>
+              <li><b>3</b>Distinguish facts from hypotheses and unsupported assumptions.</li>
+              <li><b>4</b>Select a visual that makes the message clear.</li>
+              <li><b>5</b>Build a story using Context, Insight, Implication and Action.</li>
+              <li><b>6</b>End with Action, Owner, Follow-up and Success Metric.</li>
+            </ul>
+          </div>
+          <div class="tabpane" id="t-chars"><div class="chars" id="charList"></div></div>
+          <div class="tabpane" id="t-rules">
+            <h4 style="margin-top:0">Scoring · 100 points</h4>
+            <table class="t" id="scoreTable"></table>
+            <h4>Hints</h4>
+            <p>Two hints per mission. First hint: <b>−2 points</b>. Second hint in the same mission: <b>−3 additional points</b>. You are <b>not</b> penalized for a wrong first answer if you use the feedback to correct your investigation. The Final Leadership Briefing is scored once (2 points per criterion).</p>
+            <h4>Evidence types</h4>
+            <div class="etypes">
+              <div class="etype"><span class="chip c-green">Confirmed</span>Demonstrated directly by the available data.</div>
+              <div class="etype"><span class="chip c-blue">Context clue</span>Helps explain the situation but does not prove causality.</div>
+              <div class="etype"><span class="chip c-amber">Needs validation</span>A reasonable hypothesis that needs more evidence.</div>
+              <div class="etype"><span class="chip c-gray">Noise</span>May be true, but is not relevant to the decision.</div>
+              <div class="etype"><span class="chip c-dred">Unsupported</span>A conclusion beyond the available evidence.</div>
+            </div>
+            <h4>Controls</h4>
+            <div class="keys">
+              <span><kbd>1</kbd>–<kbd>4</kbd> choose / place</span><span><kbd>Enter</kbd> continue</span><span><kbd>H</kbd> hint</span><span><kbd>X</kbd> exhibits</span><span><kbd>B</kbd> evidence board</span><span><kbd>M</kbd> sound</span><span>Mouse, keyboard or touch · drag or tap-to-place</span>
+            </div>
+            <h4>Optional team roles</h4>
+            <p style="font-size:.9rem"><b>Lead Detective</b> keeps the team on the decision · <b>Evidence Analyst</b> examines the exhibits · <b>Assumption Checker</b> challenges unsupported conclusions · <b>Story Builder</b> organizes the narrative · <b>Decision Advocate</b> delivers the recommendation.</p>
+          </div>
+        </div>
+        <div class="start-row">
+          <div class="field"><label class="mono" for="team">Detective / team name (optional)</label><input id="team" maxlength="40" placeholder="e.g. Team Insight" autocomplete="off"></div>
+          <button class="btn btn-ghost" id="introSound" aria-label="Toggle sound"><svg class="icon"><use href="#i-sound"/></svg></button>
+          <button class="btn btn-primary" id="startBtn">Open the case file <svg class="icon"><use href="#i-arrow"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section id="screen-game" class="screen" aria-label="Investigation">
+    <header class="hud">
+      <div class="brand"><svg><use href="#i-logo"/></svg><div><span class="bt">DATA DETECTIVE</span><small>CASE NOVA-27</small></div></div>
+      <nav class="progress" id="progress" aria-label="Mission progress"></nav>
+      <div class="stats">
+        <div class="stat"><b id="hudTime">00:00</b><span>Time</span></div>
+        <div class="stat"><b id="hudScore">0</b><span>Points</span></div>
+        <button class="hbtn" id="hintBtn" title="Hint (H)" aria-label="Hint"><svg class="icon"><use href="#i-bulb"/></svg><span class="badge" id="hintBadge">2</span></button>
+        <button class="hbtn" id="exBtn" title="Exhibits (X)" aria-label="Exhibits"><svg class="icon"><use href="#i-folder"/></svg></button>
+        <button class="hbtn board-toggle" id="boardBtn" title="Evidence board (B)" aria-label="Evidence board"><svg class="icon"><use href="#i-board"/></svg></button>
+        <button class="hbtn" id="soundBtn" title="Sound (M)" aria-label="Toggle sound"><svg class="icon"><use href="#i-sound"/></svg></button>
+      </div>
+    </header>
+    <div class="game-grid">
+      <div id="stage" aria-live="polite"></div>
+      <aside id="board" class="glass" aria-label="Evidence board"></aside>
+    </div>
+  </section>
+
+  <!-- END -->
+  <section id="screen-end" class="screen" aria-label="Results"></section>
+</main>
+<div id="overlay" class="overlay" role="dialog" aria-modal="true"></div>
+<div id="toast" role="status"></div>
+<script>
+'use strict';
+const FORM_URL='https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=M0vJOjWRIUiVAur9plkqNejlvcgKsxdBuiucAKuCeKhUMDBQNUFUV1RZRVYySFJUSE0yUU40M09QUy4u';
+const GAME_ID='DATADET';
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+function h(tag,attrs,...kids){
+  const el=document.createElement(tag);
+  if(attrs) for(const k in attrs){const v=attrs[k];
+    if(v==null||v===false) continue;
+    if(k==='class') el.className=v;
+    else if(k==='html') el.innerHTML=v;
+    else if(k.slice(0,2)==='on') el.addEventListener(k.slice(2),v);
+    else el.setAttribute(k,v===true?'':v);}
+  for(const k of kids.flat(3)){ if(k==null||k===false) continue; el.append(k.nodeType?k:document.createTextNode(String(k))); }
+  return el;
+}
+const icon=(id,cls='icon')=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class',cls);const u=document.createElementNS('http://www.w3.org/2000/svg','use');u.setAttribute('href','#'+id);u.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href','#'+id);s.appendChild(u);return s;};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pad=n=>String(n).padStart(2,'0');
+const fmtTime=s=>pad(Math.floor(s/60))+':'+pad(s%60);
+function makeSessionId(){
+  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let out='';
+  const arr=new Uint32Array(8);
+  if(window.crypto&&crypto.getRandomValues) crypto.getRandomValues(arr); else for(let i=0;i<8;i++) arr[i]=Math.floor(Math.random()*1e9);
+  for(let i=0;i<8;i++) out+=chars[arr[i]%chars.length];
+  return out;
+}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),2400);}
+
+/* ================= PAPER TEXTURE (Canvas 2D) ================= */
+(function paper(){
+  try{
+    const c=document.createElement('canvas');c.width=c.height=220;const x=c.getContext('2d');
+    const img=x.createImageData(220,220);
+    for(let i=0;i<img.data.length;i+=4){const n=Math.random();const v=n>.985?0:255;img.data[i]=img.data[i+1]=img.data[i+2]=v;img.data[i+3]=n>.985?18:Math.floor(Math.random()*10);}
+    x.putImageData(img,0,0);
+    x.globalAlpha=.035;x.strokeStyle='#5a4a30';
+    for(let i=0;i<40;i++){x.beginPath();const y=Math.random()*220;x.moveTo(0,y);x.bezierCurveTo(70,y+Math.random()*6-3,150,y+Math.random()*6-3,220,y+Math.random()*4-2);x.stroke();}
+    document.documentElement.style.setProperty('--paper-tex','url('+c.toDataURL()+')');
+  }catch(e){}
+})();
+
+/* ================= SOUND (WebAudio) ================= */
+const Sound={ctx:null,muted:false,
+  init(){ if(!this.ctx){const AC=window.AudioContext||window.webkitAudioContext; if(AC){try{this.ctx=new AC();}catch(e){}}} if(this.ctx&&this.ctx.state==='suspended') this.ctx.resume(); },
+  tone(f,d=.12,type='sine',v=.08,delay=0,slide=0){
+    if(this.muted||!this.ctx) return; const t=this.ctx.currentTime+delay;
+    const o=this.ctx.createOscillator(),g=this.ctx.createGain(); o.type=type; o.frequency.setValueAtTime(f,t);
+    if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(v,t+.012); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t+d+.05);
+  },
+  noise(d=.15,v=.2,delay=0,freq=800,type='lowpass'){
+    if(this.muted||!this.ctx) return; const t=this.ctx.currentTime+delay;
+    const len=Math.floor(this.ctx.sampleRate*d), b=this.ctx.createBuffer(1,len,this.ctx.sampleRate), dt=b.getChannelData(0);
+    for(let i=0;i<len;i++) dt[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);
+    const s=this.ctx.createBufferSource(); s.buffer=b; const f=this.ctx.createBiquadFilter(); f.type=type; f.frequency.value=freq;
+    const g=this.ctx.createGain(); g.gain.value=v; s.connect(f); f.connect(g); g.connect(this.ctx.destination); s.start(t);
+  },
+  click(){this.tone(900,.04,'triangle',.035)},
+  select(){this.tone(640,.07,'sine',.05)},
+  place(){this.tone(420,.06,'triangle',.06);this.noise(.05,.08,0,1800)},
+  correct(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>this.tone(f,.22,'triangle',.06,i*.06))},
+  wrong(){this.tone(196,.24,'sawtooth',.04,0,-70);this.tone(147,.28,'square',.025,.06,-40)},
+  stamp(){this.noise(.22,.45,0,420);this.tone(80,.25,'sine',.18,0,-35)},
+  unlock(){this.tone(260,.55,'sine',.05,0,780);this.tone(390,.55,'sine',.035,.08,1100);this.noise(.4,.05,0,3000,'highpass')},
+  hint(){this.tone(988,.12,'sine',.05);this.tone(1318,.18,'sine',.04,.09)},
+  whoosh(){this.noise(.35,.12,0,1400,'bandpass')},
+  win(){[392,523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>this.tone(f,.5,'triangle',.06,i*.11));this.tone(130.8,1.2,'sine',.09,.1)}
+};
+
+/* ================= BACKGROUND: native WebGL data-city ================= */
+const BG=(function(){
+  const cv=$('#bg');
+  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let gl=null;
+  try{gl=cv.getContext('webgl',{antialias:true,alpha:false,powerPreference:'high-performance'})||cv.getContext('experimental-webgl');}catch(e){gl=null;}
+  const api={pulse(){},mood(){},boost(){}};
+  let mouse={x:0,y:0,tx:0,ty:0};
+  addEventListener('pointermove',e=>{mouse.tx=e.clientX/innerWidth*2-1;mouse.ty=e.clientY/innerHeight*2-1;},{passive:true});
+  if(!gl){return fallback2D(api,mouse,reduce);}
+
+  function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){console.warn(gl.getShaderInfoLog(s));}return s;}
+  function prog(vs,fs){const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error('link: '+gl.getProgramInfoLog(p));
+    const o={p,a:{},u:{}};const na=gl.getProgramParameter(p,gl.ACTIVE_ATTRIBUTES);for(let i=0;i<na;i++){const n=gl.getActiveAttrib(p,i).name;o.a[n]=gl.getAttribLocation(p,n);}
+    const nu=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<nu;i++){const n=gl.getActiveUniform(p,i).name;o.u[n]=gl.getUniformLocation(p,n);}return o;}
+  const FOG='vec3(0.018,0.039,0.09)';
+  let barP,groundP,shadowP,ptP,lineP;try{
+  barP=prog(`attribute vec3 aPos;attribute vec3 aNor;uniform mat4 uVP;uniform vec3 uOff;uniform vec3 uScl;varying vec3 vN;varying vec3 vW;varying float vY;
+    void main(){vec3 p=aPos*uScl+uOff;vW=p;vN=aNor;vY=aPos.y;gl_Position=uVP*vec4(p,1.0);}`,
+  `precision mediump float;uniform vec3 uCol;uniform vec3 uEmi;uniform vec3 uCam;uniform vec3 uPulse;uniform float uGlow;varying vec3 vN;varying vec3 vW;varying float vY;
+    void main(){vec3 n=normalize(vN);vec3 L=normalize(vec3(-0.45,0.9,0.35));vec3 V=normalize(uCam-vW);
+    float dif=max(dot(n,L),0.0);float sp=pow(max(dot(n,normalize(L+V)),0.0),48.0);float rim=pow(1.0-max(dot(n,V),0.0),3.0);
+    vec3 c=uCol*(0.16+0.84*dif)+vec3(0.85,0.92,1.0)*sp*0.55;
+    vec3 L2=normalize(vec3(0.7,0.15,-0.7));c+=vec3(0.92,0.12,0.02)*max(dot(n,L2),0.0)*0.22;
+    float band=smoothstep(0.985,1.0,vY);float lines=step(0.92,fract(vY*12.0))*0.08*(1.0-band);
+    c+=uEmi*(band*1.6+pow(vY,5.0)*0.35+lines);c+=uPulse*uGlow;c+=vec3(0.45,0.75,1.0)*rim*0.28;
+    float d=length(vW-uCam);float f=clamp(1.0-exp(-d*0.032),0.0,1.0);gl_FragColor=vec4(mix(c,${FOG},f),1.0);}`);
+  groundP=prog(`attribute vec3 aPos;uniform mat4 uVP;varying vec3 vW;void main(){vW=aPos;gl_Position=uVP*vec4(aPos,1.0);}`,
+  `precision mediump float;uniform vec3 uCam;uniform float uT;uniform float uWave;uniform vec3 uPulse;varying vec3 vW;
+    void main(){vec2 p=vW.xz;vec2 g=abs(fract(p/2.0-0.5)-0.5)*2.0;float ln=1.0-smoothstep(0.0,0.05,min(g.x,g.y));
+    vec2 g2=abs(fract(p/10.0-0.5)-0.5)*2.0;float ln2=1.0-smoothstep(0.0,0.02,min(g2.x,g2.y));
+    float r=length(p);vec3 c=vec3(0.03,0.06,0.13)+vec3(0.55,0.06,0.02)*exp(-r*0.09)*0.5;
+    c+=vec3(0.25,0.5,0.85)*ln*0.10*exp(-r*0.04)+vec3(0.45,0.7,1.0)*ln2*0.16*exp(-r*0.03);
+    float w=exp(-abs(r-uWave)*1.2)*step(0.0,uWave);c+=uPulse*w*0.35*(0.4+ln);
+    float d=length(vW-uCam);float f=clamp(1.0-exp(-d*0.032),0.0,1.0);gl_FragColor=vec4(mix(c,${FOG},f),1.0);}`);
+  shadowP=prog(`attribute vec3 aPos;uniform mat4 uVP;uniform vec3 uOff;uniform vec2 uScl;varying vec2 vUv;
+    void main(){vUv=aPos.xz;vec3 p=vec3(aPos.x*uScl.x,0.0,aPos.z*uScl.y)+uOff;gl_Position=uVP*vec4(p,1.0);}`,
+  `precision mediump float;uniform float uA;varying vec2 vUv;void main(){float a=smoothstep(1.0,0.15,length(vUv))*uA;gl_FragColor=vec4(0.0,0.0,0.0,a);}`);
+  ptP=prog(`attribute vec3 aP;attribute float aS;uniform mat4 uVP;uniform float uT;uniform float uPx;uniform float uAnim;varying float vA;varying float vK;
+    void main(){vec3 p=aP;if(uAnim>0.5){p.y=mod(aP.y+uT*0.25*aS,16.0)-1.0;p.x+=sin(uT*0.25+aP.z)*0.6;p.z+=cos(uT*0.2+aP.x)*0.6;}
+    vec4 c=uVP*vec4(p,1.0);gl_Position=c;gl_PointSize=max(1.0,uPx*aS*(16.0/c.w));vA=0.25+0.75*fract(aS*7.31);vK=fract(aS*3.7);}`,
+  `precision mediump float;uniform vec3 uC1;uniform vec3 uC2;varying float vA;varying float vK;
+    void main(){vec2 d=gl_PointCoord-0.5;float r=length(d);float a=smoothstep(0.5,0.0,r);a=a*a;vec3 c=mix(uC1,uC2,step(0.78,vK));gl_FragColor=vec4(c*a*vA,a*vA);}`);
+  lineP=prog(`attribute vec3 aP;attribute float aA;uniform mat4 uVP;varying float vA;void main(){vA=aA;gl_Position=uVP*vec4(aP,1.0);}`,
+  `precision mediump float;uniform vec3 uC;varying float vA;void main(){gl_FragColor=vec4(uC*vA,vA);}`);
+  }catch(e){console.warn(e);return fallback2D(api,mouse,reduce);}
+
+  // cube geometry (y from 0..1)
+  const faces=[[[1,0,0],[[.5,0,-.5],[.5,1,-.5],[.5,1,.5],[.5,0,.5]]],[[-1,0,0],[[-.5,0,.5],[-.5,1,.5],[-.5,1,-.5],[-.5,0,-.5]]],
+    [[0,1,0],[[-.5,1,-.5],[-.5,1,.5],[.5,1,.5],[.5,1,-.5]]],[[0,0,1],[[.5,0,.5],[.5,1,.5],[-.5,1,.5],[-.5,0,.5]]],[[0,0,-1],[[-.5,0,-.5],[-.5,1,-.5],[.5,1,-.5],[.5,0,-.5]]]];
+  const cv3=[];for(const [n,q] of faces){for(const i of [0,1,2,0,2,3]){cv3.push(...q[i],...n);}}
+  const cubeBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,cubeBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(cv3),gl.STATIC_DRAW);
+  const S=90;const groundBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,groundBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-S,0,-S,S,0,-S,S,0,S,-S,0,-S,S,0,S,-S,0,S]),gl.STATIC_DRAW);
+  const quadBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quadBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,.012,-1,1,.012,-1,1,.012,1,-1,.012,-1,1,.012,1,-1,.012,1]),gl.STATIC_DRAW);
+
+  // bars
+  const bars=[];let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
+  for(let i=-8;i<=8;i++)for(let j=-6;j<=6;j++){
+    if((i%4===0)||(j%3===0&&rnd()<.6)) continue;
+    const r=Math.hypot(i,j*1.2);if(r<2.2) continue;
+    const base=(1.2+rnd()*5.5)*(1.15-Math.min(r/11,1)*.55);
+    const hot=rnd();
+    bars.push({x:i*1.55+(rnd()-.5)*.2,z:j*1.55+(rnd()-.5)*.2,w:.62+rnd()*.5,d:.62+rnd()*.5,base,ph:rnd()*6.28,sp:.3+rnd()*.6,
+      emi:hot>.86?[1,.12,.02]:hot>.55?[.35,.72,1]:[.12,.25,.45],r});
+  }
+  // hero pair: Cycle1 vs Cycle2 style columns in the centre
+  const heroes=[{x:-.9,z:0,w:.9,d:.9,base:5.2,emi:[.55,.85,1]},{x:.9,z:0,w:.9,d:.9,base:7.0,emi:[1,.15,.03]}];
+  heroes.forEach(b=>{b.ph=0;b.sp=.4;b.r=1;b.hero=true;bars.push(b);});
+
+  // particles
+  const NP=reduce?220:700;const pd=new Float32Array(NP*4);
+  for(let i=0;i<NP;i++){pd[i*4]=(Math.random()-.5)*60;pd[i*4+1]=Math.random()*16;pd[i*4+2]=(Math.random()-.5)*60;pd[i*4+3]=.35+Math.random()*1.4;}
+  const ptBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,ptBuf);gl.bufferData(gl.ARRAY_BUFFER,pd,gl.STATIC_DRAW);
+  // network nodes
+  const NN=18;const nodes=[];for(let i=0;i<NN;i++){nodes.push({a:Math.random()*6.28,r:4+Math.random()*9,y:7+Math.random()*5,s:(.05+Math.random()*.12)*(Math.random()<.5?-1:1),b:Math.random()*6.28});}
+  const nodeBuf=gl.createBuffer(),lineBuf=gl.createBuffer();
+  const nodeArr=new Float32Array(NN*4),lineArr=new Float32Array(NN*NN*8);
+
+  // math
+  function persp(fy,a,n,f){const t=1/Math.tan(fy/2);return [t/a,0,0,0,0,t,0,0,0,0,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0];}
+  function lookAt(e,c,u){let z=[e[0]-c[0],e[1]-c[1],e[2]-c[2]];let l=Math.hypot(...z);z=z.map(v=>v/l);
+    let x=[u[1]*z[2]-u[2]*z[1],u[2]*z[0]-u[0]*z[2],u[0]*z[1]-u[1]*z[0]];l=Math.hypot(...x);x=x.map(v=>v/l);
+    const y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]];
+    return [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-(x[0]*e[0]+x[1]*e[1]+x[2]*e[2]),-(y[0]*e[0]+y[1]*e[1]+y[2]*e[2]),-(z[0]*e[0]+z[1]*e[1]+z[2]*e[2]),1];}
+  function mul(a,b){const o=new Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s;}return o;}
+
+  let W=0,H=0,dpr=1;
+  function resize(){dpr=Math.min(window.devicePixelRatio||1,1.75);W=Math.floor(innerWidth*dpr);H=Math.floor(innerHeight*dpr);cv.width=W;cv.height=H;gl.viewport(0,0,W,H);}
+  addEventListener('resize',resize);resize();
+
+  let pulse={t:-99,c:[.3,.7,1]},moodCol=[.35,.72,1],moodT=[.35,.72,1],grow=0,boostV=0,running=true;
+  document.addEventListener('visibilitychange',()=>{running=!document.hidden;if(running)requestAnimationFrame(frame);});
+  api.pulse=(c)=>{pulse={t:now,c:c||[.3,.7,1]};};
+  api.mood=(c)=>{moodT=c;};
+  api.boost=()=>{boostV=1;};
+  let now=0;const t0=performance.now();
+
+  function attrib(p,name,size,stride,off){const l=p.a[name];if(l===undefined||l<0)return;gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,size,gl.FLOAT,false,stride,off);}
+  function frame(){
+    if(!running) return;
+    now=(performance.now()-t0)/1000;const t=reduce?now*.25:now;
+    grow=Math.min(1,grow+.008);const ge=1-Math.pow(1-grow,3);
+    boostV*=.97;
+    mouse.x+=(mouse.tx-mouse.x)*.04;mouse.y+=(mouse.ty-mouse.y)*.04;
+    for(let k=0;k<3;k++) moodCol[k]+=(moodT[k]-moodCol[k])*.03;
+    const ang=t*.045+mouse.x*.35+0.6;const rad=25-boostV*3;
+    const eye=[Math.sin(ang)*rad,10.5-mouse.y*2.2+Math.sin(t*.2)*.6,Math.cos(ang)*rad];
+    const VP=mul(persp(.82,W/H,.1,200),lookAt(eye,[0,2.6,0],[0,1,0]));
+    gl.clearColor(.018,.039,.09,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.depthMask(true);
+    const pt=now-pulse.t;const wave=pt<4?pt*11:-1;
+    // ground
+    gl.useProgram(groundP.p);gl.bindBuffer(gl.ARRAY_BUFFER,groundBuf);attrib(groundP,'aPos',3,12,0);
+    gl.uniformMatrix4fv(groundP.u.uVP,false,VP);gl.uniform3fv(groundP.u.uCam,eye);gl.uniform1f(groundP.u.uT,t);gl.uniform1f(groundP.u.uWave,wave);gl.uniform3fv(groundP.u.uPulse,pulse.c);
+    gl.drawArrays(gl.TRIANGLES,0,6);
+    // shadows
+    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+    gl.useProgram(shadowP.p);gl.bindBuffer(gl.ARRAY_BUFFER,quadBuf);attrib(shadowP,'aPos',3,12,0);gl.uniformMatrix4fv(shadowP.u.uVP,false,VP);
+    const hs=[];
+    for(const b of bars){const hh=Math.max(.15,b.base*(.86+.14*Math.sin(t*b.sp+b.ph))*ge*(b.hero?1+.08*Math.sin(t*.7):1));hs.push(hh);
+      const off=Math.min(hh*.22,1.6);gl.uniform3f(shadowP.u.uOff,b.x+off*.6,0,b.z-off*.45);gl.uniform2f(shadowP.u.uScl,b.w*.95+off*.5,b.d*.95+off*.4);gl.uniform1f(shadowP.u.uA,.55);gl.drawArrays(gl.TRIANGLES,0,6);}
+    gl.depthMask(true);gl.disable(gl.BLEND);
+    // bars
+    gl.useProgram(barP.p);gl.bindBuffer(gl.ARRAY_BUFFER,cubeBuf);attrib(barP,'aPos',3,24,0);attrib(barP,'aNor',3,24,12);
+    gl.uniformMatrix4fv(barP.u.uVP,false,VP);gl.uniform3fv(barP.u.uCam,eye);gl.uniform3fv(barP.u.uPulse,pulse.c);
+    bars.forEach((b,i)=>{const hh=hs[i];gl.uniform3f(barP.u.uOff,b.x,0,b.z);gl.uniform3f(barP.u.uScl,b.w,hh,b.d);
+      const dist=Math.hypot(b.x,b.z);const g=wave>0?Math.exp(-Math.abs(dist-wave)*.9)*1.1:0;
+      gl.uniform1f(barP.u.uGlow,g);gl.uniform3f(barP.u.uCol,.10,.15,.27);
+      const e=b.hero?b.emi:(b.emi[0]>.9?b.emi:[b.emi[0]*.4+moodCol[0]*.6*(b.emi[1]>.5?1:.35),b.emi[1]*.4+moodCol[1]*.6*(b.emi[1]>.5?1:.35),b.emi[2]*.4+moodCol[2]*.6*(b.emi[1]>.5?1:.35)]);
+      gl.uniform3fv(barP.u.uEmi,e);gl.drawArrays(gl.TRIANGLES,0,30);});
+    // particles (additive)
+    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);
+    gl.useProgram(ptP.p);gl.uniformMatrix4fv(ptP.u.uVP,false,VP);gl.uniform1f(ptP.u.uT,t);gl.uniform1f(ptP.u.uPx,3.2*dpr);
+    gl.uniform3f(ptP.u.uC1,.35,.6,.95);gl.uniform3f(ptP.u.uC2,1,.25,.12);gl.uniform1f(ptP.u.uAnim,1);
+    gl.bindBuffer(gl.ARRAY_BUFFER,ptBuf);attrib(ptP,'aP',3,16,0);attrib(ptP,'aS',1,16,12);gl.drawArrays(gl.POINTS,0,NP);
+    // network
+    const np=[];nodes.forEach((n,i)=>{const a=n.a+t*n.s;const x=Math.cos(a)*n.r,z=Math.sin(a)*n.r,y=n.y+Math.sin(t*.5+n.b)*.8;np.push([x,y,z]);nodeArr.set([x,y,z,2.2+((i*7)%5)*.25],i*4);});
+    let lc=0;for(let i=0;i<NN;i++)for(let j=i+1;j<NN;j++){const a=np[i],b=np[j];const d=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);if(d<7.5){const al=(1-d/7.5)*.55;lineArr.set([a[0],a[1],a[2],al,b[0],b[1],b[2],al],lc*8);lc++;}}
+    gl.useProgram(lineP.p);gl.uniformMatrix4fv(lineP.u.uVP,false,VP);gl.uniform3f(lineP.u.uC,moodCol[0]*.7+.2,moodCol[1]*.7+.1,moodCol[2]*.7+.1);
+    gl.bindBuffer(gl.ARRAY_BUFFER,lineBuf);gl.bufferData(gl.ARRAY_BUFFER,lineArr.subarray(0,lc*8),gl.DYNAMIC_DRAW);attrib(lineP,'aP',3,16,0);attrib(lineP,'aA',1,16,12);
+    if(lc) gl.drawArrays(gl.LINES,0,lc*2);
+    gl.useProgram(ptP.p);gl.uniform1f(ptP.u.uAnim,0);gl.uniform1f(ptP.u.uPx,4.5*dpr);gl.uniform3fv(ptP.u.uC1,[moodCol[0]+.3,moodCol[1]+.2,moodCol[2]+.1]);gl.uniform3f(ptP.u.uC2,1,.3,.15);
+    gl.bindBuffer(gl.ARRAY_BUFFER,nodeBuf);gl.bufferData(gl.ARRAY_BUFFER,nodeArr,gl.DYNAMIC_DRAW);attrib(ptP,'aP',3,16,0);attrib(ptP,'aS',1,16,12);gl.drawArrays(gl.POINTS,0,NN);
+    // disable attribs to keep state clean
+    for(let i=0;i<4;i++) gl.disableVertexAttribArray(i);
+    gl.depthMask(true);
+    requestAnimationFrame(frame);
+  }
+  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();running=false;cv.style.display='none';fallback2D(api,mouse,reduce);});
+  requestAnimationFrame(frame);
+  return api;
+})();
+
+function fallback2D(api,mouse,reduce){
+  const c=$('#bg2d');c.style.display='block';$('#bg').style.display='none';const x=c.getContext('2d');let W,H;
+  function rs(){W=c.width=innerWidth;H=c.height=innerHeight;}addEventListener('resize',rs);rs();
+  const P=[];for(let i=0;i<140;i++)P.push({x:Math.random(),y:Math.random(),s:.5+Math.random()*2,v:.0003+Math.random()*.0008,red:Math.random()<.2});
+  const B=[];for(let i=0;i<46;i++)B.push({x:i/46,h:.1+Math.random()*.35,p:Math.random()*6});
+  let pulseT=-9,pc='143,211,255',t=0;
+  api.pulse=(col)=>{pulseT=t;if(col)pc=col.map(v=>Math.round(Math.min(1,v)*255)).join(',');};api.mood=()=>{};api.boost=()=>{};
+  (function loop(){t+=reduce?.004:.016;
+    const g=x.createRadialGradient(W/2,H*.75,0,W/2,H*.75,Math.max(W,H)*.8);g.addColorStop(0,'#1A1530');g.addColorStop(.5,'#081429');g.addColorStop(1,'#040A16');x.fillStyle=g;x.fillRect(0,0,W,H);
+    x.strokeStyle='rgba(143,211,255,.07)';x.lineWidth=1;const hz=H*.58;
+    for(let i=-20;i<=20;i++){x.beginPath();x.moveTo(W/2+i*20,hz);x.lineTo(W/2+i*W*.12+mouse.x*30,H);x.stroke();}
+    for(let j=0;j<14;j++){const y=hz+Math.pow(j/14,2)*(H-hz);x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke();}
+    B.forEach((b,i)=>{const hh=b.h*(.85+.15*Math.sin(t+b.p))*H*.5;const bx=b.x*W,bw=W/46*.7;const gr=x.createLinearGradient(0,hz-hh,0,hz);gr.addColorStop(0,i%7===0?'rgba(235,23,0,.55)':'rgba(80,140,220,.35)');gr.addColorStop(1,'rgba(10,20,40,.05)');x.fillStyle=gr;x.fillRect(bx,hz-hh,bw,hh);});
+    const pr=(t-pulseT)*600;if(pr<Math.max(W,H)){x.strokeStyle='rgba('+pc+','+Math.max(0,.5-pr/Math.max(W,H)*.5)+')';x.lineWidth=3;x.beginPath();x.ellipse(W/2,H*.62,pr,pr*.35,0,0,6.283);x.stroke();}
+    P.forEach(p=>{p.y-=p.v;if(p.y<0)p.y=1;x.fillStyle=p.red?'rgba(255,80,50,.6)':'rgba(143,211,255,.5)';x.beginPath();x.arc(p.x*W+mouse.x*10*p.s,p.y*H,p.s,0,6.283);x.fill();});
+    requestAnimationFrame(loop);})();
+  return api;
+}
+
+/* ================= CASE CONTENT (from the Data Detective blueprint) ================= */
+const CHARACTERS={
+  alex:{name:'Alex Morgan',role:'Global Learning Leadership Council Chair',desc:'Needs to decide whether Nova should expand during the next cycle.',c1:'#EB1700',c2:'#7A0C00',init:'AM'},
+  jordan:{name:'Jordan Lee',role:'Nova Program Lead',desc:'Believes the increase in participation demonstrates that the program is ready to scale.',c1:'#2C6FD6',c2:'#0F2F6B',init:'JL'},
+  sam:{name:'Sam Rivera',role:'Learning Experience Partner',desc:'Has received mixed feedback about learners applying the content after completing the program.',c1:'#F2A51A',c2:'#7A4C00',init:'SR'},
+  taylor:{name:'Taylor Chen',role:'Data Integrity Officer',desc:'Reminds the team that correlation, perception and causality are not the same thing.',c1:'#2BB673',c2:'#0D4B2C',init:'TC'},
+  team:{name:'The Data Detective Team',role:'You',desc:'Responsible for delivering an evidence-based recommendation to leadership.',c1:'#8FD3FF',c2:'#1B4A6B',init:'DD'}
+};
+function avatar(k){const c=CHARACTERS[k];const id='g'+k+Math.random().toString(36).slice(2,6);
+  const s=`<svg viewBox="0 0 52 52" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.c1}"/><stop offset="1" stop-color="${c.c2}"/></linearGradient></defs>
+  <rect x="1" y="1" width="50" height="50" rx="14" fill="url(#${id})"/><circle cx="26" cy="20" r="8.5" fill="rgba(255,255,255,.88)"/><path d="M10 46c2-10 9-14 16-14s14 4 16 14" fill="rgba(255,255,255,.88)"/>
+  <rect x="31" y="31" width="19" height="13" rx="4" fill="#071224"/><text x="40.5" y="40.5" text-anchor="middle" font-family="Courier New,monospace" font-weight="700" font-size="8" fill="#fff">${c.init}</text></svg>`;
+  const d=document.createElement('div');d.innerHTML=s;return d.firstElementChild;}
+
+const EXA=[['Employees invited','400','500','+25%'],['Registrations','320','425','+33%'],['Attendance','240','340','+42%'],['Attendance rate','75%','80%','+5 pp'],
+  ['Completions','204','272','+33%'],['Completion rate','85%','80%','-5 pp'],['Learner satisfaction','88%','79%','-9 pp'],['Applied learning after 60 days','62%','46%','-16 pp'],['Learners reporting manager support','71%','49%','-22 pp']];
+const EXB=['The content was relevant, but I struggled to find time to apply it after the program.','The examples were useful, but they did not always reflect my team\u2019s workflows.',
+  'My manager encouraged me to attend, but we did not discuss how I would use the learning afterward.','The sessions were engaging, but the pace felt too fast during the final two weeks.'];
+const EXC=['Cycle 2 expanded to three additional functions.','The curriculum remained unchanged.','The total number of facilitators remained the same.','Cycle 2 launched during a period with several major business priorities.','No structured post-program manager conversation was required.','The platform experienced one 20-minute interruption during Cycle 2.'];
+
+const BOARD=[{id:'decision',label:'Decision',m:1},{id:'signal',label:'Signal',m:2},{id:'drivers',label:'Drivers',m:3},{id:'impact',label:'Business Impact',m:4},{id:'action',label:'Recommended Action',m:5}];
+
+const CAT_M2=[{id:'confirmed',label:'Confirmed Evidence',cls:'c-green',def:'Information demonstrated directly by the available data.'},
+  {id:'validate',label:'Needs Validation',cls:'c-amber',def:'A reasonable hypothesis that requires additional evidence.'},
+  {id:'unsupported',label:'Unsupported Assumption',cls:'c-dred',def:'A conclusion that goes beyond the available evidence.'},
+  {id:'interpret',label:'Evidence-Based Interpretation',cls:'c-blue',def:'A reasonable reading of the confirmed evidence that does not claim a proven cause.'}];
+const CAT_M3=[{id:'confirms',label:'Data Confirms',cls:'c-green',def:'The available data directly supports it.'},
+  {id:'validate',label:'Needs Validation',cls:'c-amber',def:'Plausible, but requires additional evidence.'},
+  {id:'unsupported',label:'Not Supported',cls:'c-dred',def:'Goes beyond the available evidence.'}];
+const CAT_ACT=[{id:'action',label:'Action',cls:'c-red',def:'What will be done.'},{id:'owner',label:'Owner',cls:'c-blue',def:'Who is accountable.'},
+  {id:'follow',label:'Follow-Up',cls:'c-amber',def:'When results will be reviewed.'},{id:'metric',label:'Success Metric',cls:'c-green',def:'How success will be judged.'}];
+
+const MISSIONS=[
+{n:1,code:'M-01',title:'Define the Outcome',short:'Outcome',pts:10,time:'6 min',stamp:['CONFIRMED','c-green'],board:'decision',
+ msg:'A detective does not begin by collecting every clue. A detective begins by understanding the question that must be answered.',
+ speakers:[['alex','The Council needs to decide what happens to Nova next cycle. I don\u2019t need every metric \u2014 I need a recommendation I can act on.']],
+ hints:['Look at the Leadership Request (Exhibit D).','Complete the sentence: \u201cAt the end of this investigation, leadership must decide whether to\u2026\u201d'],
+ unlock:'Determine whether Nova is ready to expand to 1,000 learners and identify the conditions required for responsible scaling.',
+ steps:[{type:'mc',exhibits:['D'],instr:'Select the question that should guide the investigation.',q:'What decision does the Global Learning Leadership Council need to make?',
+  options:[{t:'How many employees completed Nova in Cycle 2?',fb:'Useful metric, incomplete outcome. Completion volume helps describe what happened but does not define the decision.'},
+   {t:'Should GLE expand Nova to 1,000 learners next cycle, and under what conditions?',ok:true,fb:'Outcome identified. The investigation now has a clear direction.'},
+   {t:'Which facilitator received the highest satisfaction score?',fb:'Interesting detail, wrong level of decision.'},
+   {t:'How can the team create a more attractive dashboard?',fb:'The visual is not the outcome. A dashboard can support communication, but improving it is not the business decision.'}],
+  explain:'Leadership is not asking for a program report. Leadership needs to decide whether Nova is ready to scale. The investigation should focus on whether the program is delivering sufficient value and whether the existing design can support further expansion.'}]},
+
+{n:2,code:'M-02',title:'Find the Signal',short:'Signal',pts:20,time:'8 min',stamp:['INSIGHT FOUND','c-blue'],board:'signal',
+ msg:'The first report celebrates growth. But growth in activity does not always mean growth in impact. Find the signal leadership cannot afford to miss.',
+ speakers:[['jordan','Participation is up. Completions are up. As far as I\u2019m concerned, Nova is ready to scale.']],
+ hints:['Compare absolute numbers and rates.','Look for something that improved while another important outcome moved in the opposite direction.'],
+ unlock:'Reach and completions increased, but learner satisfaction, application and manager support declined.',
+ steps:[{type:'mc',exhibits:['A'],showA:true,instr:'Review Exhibit A and select the interpretation that best describes what happened.',q:'What happened to Nova in Cycle 2?',
+  options:[{t:'Nova was fully successful because completions increased by 33%.',fb:'Volume is not the same as impact.'},
+   {t:'Nova failed because satisfaction dropped below 80%.',fb:'Avoid binary conclusions. One declining metric is not enough to classify the program as a failure.'},
+   {t:'Nova reached and completed more learners, but indicators of experience and workplace application declined.',ok:true,fb:'Signal found. Nova increased reach, but conditions associated with learning transfer weakened.'},
+   {t:'Nova\u2019s main issue was the 20-minute platform interruption.',fb:'Do not elevate a minor clue without evidence.'}],
+  explain:'Cycle 2 increased reach: attendance grew from <strong>240 to 340</strong> and completions from <strong>204 to 272</strong>. At the same time, completion rate fell from <strong>85% to 80%</strong>, satisfaction from <strong>88% to 79%</strong>, applied learning from <strong>62% to 46%</strong> and manager support from <strong>71% to 49%</strong>. The evidence reveals a tension between <strong>scale</strong> and <strong>effectiveness</strong>.'},
+  {type:'classify',cats:CAT_M2,instr:'Classify each observation. Drag it to a category \u2014 or tap/click it, then tap a category (or press its number).',q:'Evidence classification',
+   items:[{t:'Completions increased from 204 to 272',c:'confirmed',fb:'Shown directly in Exhibit A.'},
+    {t:'The program reached more learners',c:'confirmed',fb:'Attendance rose from 240 to 340.'},
+    {t:'Manager support caused the decline in application',c:'validate',fb:'Both declined, but the data does not prove one caused the other.'},
+    {t:'Application declined from 62% to 46%',c:'confirmed',fb:'Measured by the 60-day survey.'},
+    {t:'The platform interruption caused satisfaction to decline',c:'unsupported',fb:'No evidence links the interruption to satisfaction.'},
+    {t:'The existing design may not scale effectively without changes',c:'interpret',fb:'A reasonable reading of the evidence \u2014 not a proven cause.'}],
+   explain:'Separate what the data demonstrates from what it only suggests.',core:'Nova expanded successfully in terms of reach, but workplace application and manager support declined as the program scaled.'}]},
+
+{n:3,code:'M-03',title:'Connect the Clues',short:'Clues',pts:20,time:'10 min',stamp:['NEEDS VALIDATION','c-amber'],board:'drivers',
+ msg:'The data tells you what changed. Context may help explain why. But a responsible detective never presents a possible explanation as a proven cause.',
+ speakers:[['sam','I keep hearing the same thing: people finish Nova, but they struggle to use it back in their teams.'],['taylor','Careful. Two numbers falling together is a clue, not a cause. Label every statement honestly.']],
+ hints:['Prioritize clues supported by more than one type of evidence.','Look for connections among quantitative data (Exhibit A), learner comments (Exhibit B) and operational context (Exhibit C).'],
+ unlock:'<b>Driver 1:</b> Reduced manager support and lack of post-program reinforcement may be limiting application.<br><b>Driver 2:</b> The unchanged curriculum may not fully reflect the needs of the expanded audience.',
+ steps:[{type:'classify',cats:CAT_M3,exhibits:['A','B','C'],instr:'Sort each clue into Data Confirms, Needs Validation or Not Supported.',q:'Sort the clues',
+   items:[{t:'Manager support declined from 71% to 49%.',c:'confirms',fb:'The survey data directly supports this statement.'},
+    {t:'Limited manager support caused the decline in workplace application.',c:'validate',fb:'Both declined, but the available information does not prove causality.'},
+    {t:'Expanding to three additional functions may have reduced the relevance of examples.',c:'validate',fb:'Plausible, but requires additional validation.'},
+    {t:'The program should be cancelled because satisfaction dropped.',c:'unsupported',fb:'The evidence supports investigation and redesign, not immediate cancellation.'},
+    {t:'The 20-minute platform interruption was the main reason application declined.',c:'unsupported',fb:'No evidence connects the interruption to application 60 days later.'},
+    {t:'Maintaining the same number of facilitators while expanding participation may have affected the learner experience.',c:'validate',fb:'Credible hypothesis, but workload and session data are missing.'},
+    {t:'Cycle 2 produced 68 more completions than Cycle 1.',c:'confirms',fb:'Completions increased from 204 to 272.'}],
+   explain:'Facts, hypotheses and unsupported conclusions are now clearly separated.'},
+  {type:'mc',exhibits:['B','C'],instr:'Choose the pair of hypotheses that deserves priority validation.',q:'Which two hypotheses deserve priority validation?',
+   options:[{t:'Manager support and post-program reinforcement \u00b7 Relevance of the unchanged curriculum for the expanded audience.',ok:true,fb:'Drivers identified. Both are backed by data, comments and context.'},
+    {t:'The color of the learning platform \u00b7 Whether participants prefer morning or afternoon emails.',fb:'Noise \u2014 these are not connected to any signal in the evidence.'},
+    {t:'The single platform interruption \u00b7 The logo used during Cycle 2.',fb:'Minor or irrelevant clues; nothing links them to application 60 days later.'},
+    {t:'Facilitator personality \u00b7 Employees\u2019 general attitudes toward learning.',fb:'Not supported by the exhibits and too broad to validate.'}],
+   explain:'These hypotheses connect to the decline in manager support, the decline in application, learner comments, expansion into three additional functions and the unchanged curriculum.'}]},
+
+{n:4,code:'M-04',title:'Show the Evidence',short:'Visual',pts:15,time:'8 min',stamp:['CONFIRMED','c-green'],board:'impact',
+ msg:'A strong visual does not display everything. A strong visual makes the decision-relevant message difficult to miss.',
+ speakers:[['alex','I\u2019ll have less than a minute with this slide. Make the message impossible to miss.']],
+ hints:['Look for the visual that shows reach AND effectiveness side by side.','A strong headline states the message and the tension, not just the topic.'],
+ unlock:'<b>Visual message:</b> Nova expanded its reach, but application and manager support declined, creating a scaling risk.',
+ steps:[{type:'visual',instr:'Choose the visual that best communicates the central tension.',q:'Which visual should go in front of leadership?',
+   options:[{k:'A',t:'Completion Count Only',fb:'Accurate but incomplete.'},{k:'B',t:'Scale vs. Effectiveness',ok:true,fb:'Evidence made visible.'},{k:'C',t:'Attendance Pie Chart',fb:'Too narrow.'},{k:'D',t:'Complete Dashboard',fb:'More data, less clarity.'}],
+   explain:'Visual B shows the leadership tension directly: <strong>more reach</strong> versus <strong>lower effectiveness indicators</strong>.'},
+  {type:'mc',instr:'Headline Challenge \u2014 select the strongest headline for the visual.',q:'Which headline makes the message clear?',
+   options:[{t:'Nova Cycle 2 Results',fb:'A topic, not a message.'},{t:'Program Metrics Dashboard',fb:'Describes the artifact, not the insight.'},
+    {t:'Nova reached 42% more learners, while reported application declined by 16 percentage points',ok:true,fb:'Message first: reach and impact in one sentence.'},{t:'Satisfaction Results',fb:'Too narrow \u2014 it misses the reach-versus-impact tension.'}],
+   explain:'<strong>Visual Design Rule unlocked:</strong> Use the fewest metrics necessary to make the decision-relevant message clear.'}]},
+
+{n:5,code:'M-05',title:'Crack the Story',short:'Story',pts:25,time:'13 min',stamp:['INSIGHT FOUND','c-blue'],board:'action',
+ msg:'You have the evidence. Leadership is waiting. Build a story that moves from information to decision.',
+ speakers:[['taylor','Keep it honest: what the data shows, what it might mean, and what we should test next.']],
+ hints:['Each card has one job: Context sets the scene, Insight states the tension, Implication explains what is at stake for the decision, Action says what to do.','Avoid absolute conclusions (cancel, blame) and vague actions. A complete recommendation = ACTION + OWNER + FOLLOW-UP + SUCCESS METRIC.'],
+ unlock:'Pilot the redesigned model before full expansion, strengthen manager reinforcement, tailor examples to the audience, and use 60-day application as the primary success measure.',
+ steps:[{type:'story',instr:'Build the final story. Choose one card for each element: Context, Insight, Implication and Action.',q:'Context \u2192 Insight \u2192 Implication \u2192 Action',
+   rows:[{k:'Context',sub:'What changed?',cards:[{t:'Nova expanded Cycle 2 to a larger and more diverse audience, adding three functions while maintaining the same curriculum and facilitator capacity.',ok:true},
+      {t:'Nova is a four-week virtual program.',fb:'True, but it does not explain what changed in Cycle 2.'},{t:'Digital learning is important to GLE.',fb:'Too generic to set up the decision.'}]},
+    {k:'Insight',sub:'What does the data reveal?',cards:[{t:'The program increased attendance and completions, but satisfaction, reported application and manager support declined.',ok:true},
+      {t:'Nova had 272 completions.',fb:'A metric, not an insight. An insight explains what the number means.'},{t:'Employees do not like virtual learning.',fb:'Unsupported assumption \u2014 the data does not say this.'}]},
+    {k:'Implication',sub:'Why does it matter?',cards:[{t:'Scaling the current design to 1,000 learners could increase reach without delivering the intended workplace impact.',ok:true},
+      {t:'The program must be cancelled.',fb:'Goes beyond the evidence: it supports redesign, not cancellation.'},{t:'Managers are responsible for the program\u2019s performance.',fb:'Assigns blame without evidence instead of stating what is at stake.'}]},
+    {k:'Action',sub:'What should happen next?',cards:[{t:'Run a redesigned pilot before full expansion, adding manager reinforcement and audience-specific examples, then evaluate application after 60 days.',ok:true},
+      {t:'Continue expanding and monitor satisfaction.',fb:'Ignores the signal: reach without impact is the risk.'},{t:'Ask facilitators to make the sessions more engaging.',fb:'Vague, and not tied to the drivers or a success measure.'}]}]},
+  {type:'classify',cats:CAT_ACT,instr:'Action Design Challenge \u2014 match each statement to its component of a complete recommendation.',q:'ACTION + OWNER + FOLLOW-UP + SUCCESS METRIC',
+   items:[{t:'Run one redesigned pilot for the expanded audience before approving a full rollout to 1,000 learners.',c:'action',fb:'Action'},
+    {t:'Nova Program Lead, supported by Learning Experience Partners and participating people leaders.',c:'owner',fb:'Owner'},
+    {t:'Review results immediately after the pilot and again 60 days later.',c:'follow',fb:'Follow-up'},
+    {t:'Satisfaction \u2265 85% \u00b7 Applied learning after 60 days \u2265 60% \u00b7 Manager support \u2265 65% \u00b7 Completion rate \u2265 82%',c:'metric',fb:'Success metric'}],
+   explain:'Success thresholds are fictional and created specifically for this game case. They are not official GLE targets.',thresholds:true}]},
+
+{n:6,code:'FINAL',title:'The Leadership Briefing',short:'Briefing',pts:10,time:'10 min',stamp:['CASE CLOSED','c-red'],board:null,
+ msg:'Investigation complete. The Global Learning Leadership Council is waiting. You have one opportunity to explain what matters and recommend what should happen next.',
+ speakers:[['alex','The Council is ready. One minute. What should we do with Nova?']],
+ hints:['Use the briefing requirements as your checklist: decision, signal, at most two drivers, implication, recommendation with owner, follow-up and success measure.','Prefer statements that separate what the data proves from what still needs validation \u2014 and that end with something measurable.'],
+ steps:[{type:'briefing',instr:'Build your 1-minute briefing. For each criterion, choose the stronger line. This mission is scored once: 2 points per criterion.',q:'Assemble the briefing for the Council',
+   crit:[{k:'Starts with the decision instead of listing metrics',good:'Leadership must decide whether to expand Nova to 1,000 learners next cycle, and under what conditions.',bad:'Here are all nine Nova metrics for Cycle 2, starting with invitations and registrations.'},
+    {k:'Clearly explains the tension between reach and impact',good:'Nova increased attendance by 42% and completions by 33%, but reported application fell from 62% to 46% and manager support from 71% to 49%.',bad:'Nova delivered 272 completions in Cycle 2, a 33% increase versus Cycle 1.'},
+    {k:'Separates confirmed evidence from hypotheses',good:'The data does not yet prove causality, but lower manager support and an unchanged curriculum for three new functions are the drivers to validate.',bad:'Limited manager support caused the decline in application, and the platform interruption made it worse.'},
+    {k:'Connects the insight to the business implication',good:'Scaling the current design to 1,000 learners could increase reach without delivering the intended workplace impact.',bad:'Satisfaction dropped below 80%, so Nova has failed.'},
+    {k:'Ends with a specific action and success measure',good:'Run a redesigned pilot first, led by the Nova Program Lead; review after the pilot and at 60 days, and expand only if application \u2265 60%, manager support \u2265 65%, satisfaction \u2265 85% and completion \u2265 82%.',bad:'Continue expanding and keep monitoring satisfaction.'}]}]}
+];
+
+const MODEL_BRIEFING=['Nova increased attendance by 42% and completions by 33% in Cycle 2, demonstrating strong demand and expanded reach.',
+ 'However, reported application declined from 62% to 46%, while manager support declined from 71% to 49%.',
+ 'The data does not yet prove causality, but lower manager support, the unchanged curriculum, and expansion to three additional functions suggest that the current model may not scale effectively without adjustments.',
+ 'We recommend postponing the full expansion to 1,000 learners and running a redesigned pilot first.',
+ 'The Nova Program Lead should introduce audience-specific examples and a structured manager follow-up.',
+ 'Results should be evaluated immediately after the pilot, and application should be measured again after 60 days.',
+ 'Full expansion should proceed only if application reaches at least 60%, manager support reaches 65%, satisfaction reaches 85%, and completion remains at or above 82%.'];
+
+const TIERS=[{min:85,id:'master_data_detectives',title:'MASTER DATA DETECTIVES',stamp:'CASE CLOSED',cls:'c-green',
+   text:'You uncovered the signal, challenged assumptions, and built a story that leadership can use to make a responsible decision. You did not simply report what happened. You explained why it matters and what should happen next.'},
+  {min:70,id:'insight_investigators',title:'INSIGHT INVESTIGATORS',stamp:'INSIGHT FOUND',cls:'c-blue',text:'Your story is clear and evidence-based. Strengthen the connection between the insight, business implication, and recommended action.'},
+  {min:50,id:'evidence_explorers',title:'EVIDENCE EXPLORERS',stamp:'NEEDS VALIDATION',cls:'c-amber',text:'You found important clues, but parts of the story still rely too heavily on metrics or assumptions. Revisit the difference between an observation, an insight, and a recommendation.'},
+  {min:0,id:'case_reopened',title:'CASE REOPENED',stamp:'CASE REOPENED',cls:'c-dred',text:'The story is still hidden. Return to the leadership decision, identify the signal that matters, and remove unsupported conclusions.'}];
+
+const LEARNINGS=[['Start with the decision','Do not start with the dashboard. Start by asking: what are we trying to influence?'],
+ ['Find the signal','A metric reports a number. An insight explains what that number means for the decision.'],
+ ['Protect the integrity of the story','Always separate what the data demonstrates, what needs validation, what could explain the result, and what the evidence cannot support.'],
+ ['Use visuals to create clarity','More data does not always mean more clarity.'],
+ ['Connect insight to business impact','So what? Why should the audience care? What decision does this insight influence?'],
+ ['End with action','A strong recommendation contains ACTION + OWNER + FOLLOW-UP + SUCCESS METRIC.']];
+
+/* ---------- Mission 4 visuals (SVG) ---------- */
+function visualSVG(k){
+  const F='font-family="Aptos,Segoe UI,system-ui,sans-serif"';
+  if(k==='A') return `<svg viewBox="0 0 320 190" ${F}><rect width="320" height="190" fill="#fff"/><text x="24" y="38" font-size="11" fill="#6B7590" letter-spacing="2" font-family="Courier New,monospace">NOVA · CYCLE 2</text>
+   <text x="24" y="122" font-size="78" font-weight="800" fill="#12203B">272</text><text x="24" y="148" font-size="14" font-weight="700" fill="#12203B" letter-spacing="1.5">COMPLETIONS</text>
+   <rect x="196" y="76" width="100" height="30" rx="15" fill="#E2F5EA"/><text x="246" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#16794A">+33% vs. C1</text></svg>`;
+  if(k==='B'){
+    const slope=(x0,y0,v0,v1,lab,c,max,min)=>{const sy=v=>150-(v-min)/(max-min)*95;const a=sy(v0),b=sy(v1);
+      return `<line x1="${x0}" y1="${a}" x2="${x0+62}" y2="${b}" stroke="${c}" stroke-width="3"/><circle cx="${x0}" cy="${a}" r="3.5" fill="${c}"/><circle cx="${x0+62}" cy="${b}" r="3.5" fill="${c}"/>
+      <text x="${x0-4}" y="${a+4}" text-anchor="end" font-size="9" fill="#43506A">${lab[0]}</text><text x="${x0+67}" y="${b+4}" font-size="9" font-weight="700" fill="${c}">${lab[1]}</text>`;};
+    return `<svg viewBox="0 0 320 190" ${F}><rect width="320" height="190" fill="#fff"/>
+     <text x="14" y="22" font-size="11.5" font-weight="800" fill="#12203B">Nova reached more learners, but the</text><text x="14" y="36" font-size="11.5" font-weight="800" fill="#12203B">conditions for application weakened.</text>
+     <rect x="10" y="46" width="138" height="136" rx="8" fill="#F1F5FB"/><rect x="160" y="46" width="152" height="136" rx="8" fill="#FDF1EF"/>
+     <text x="20" y="62" font-size="8.5" font-weight="700" letter-spacing="1.5" fill="#2C6FD6" font-family="Courier New,monospace">SCALE</text>
+     <text x="170" y="62" font-size="8.5" font-weight="700" letter-spacing="1" fill="#C81400" font-family="Courier New,monospace">EFFECTIVENESS</text>
+     ${slope(50,0,240,340,['Att. 240','340'],'#2C6FD6',360,180)}${slope(50,0,204,272,['Cmp. 204','272'],'#5B8FE0',360,180)}
+     ${slope(212,0,88,79,['Sat 88%','79%'],'#E0533F',95,40)}${slope(212,0,62,46,['App 62%','46%'],'#C81400',95,40)}${slope(212,0,71,49,['Mgr 71%','49%'],'#8E1B1B',95,40)}
+     <text x="20" y="176" font-size="8" fill="#6B7590">Cycle 1 → Cycle 2</text><text x="170" y="176" font-size="8" fill="#6B7590">Cycle 1 → Cycle 2</text></svg>`;}
+  if(k==='C') return `<svg viewBox="0 0 320 190" ${F}><rect width="320" height="190" fill="#fff"/><text x="20" y="30" font-size="12" font-weight="700" fill="#12203B">Cycle 2 Attendance</text>
+   <g transform="translate(110,108)"><circle r="58" fill="#2C6FD6"/><path d="M0 0 L0 -58 A58 58 0 0 0 -55.16 -17.92 Z" fill="#C9D6EA"/></g>
+   <rect x="196" y="82" width="12" height="12" rx="3" fill="#2C6FD6"/><text x="214" y="92" font-size="11" fill="#12203B">Attended · 80%</text>
+   <rect x="196" y="106" width="12" height="12" rx="3" fill="#C9D6EA"/><text x="214" y="116" font-size="11" fill="#12203B">Did not attend · 20%</text></svg>`;
+  // D: cluttered dashboard
+  let s=`<svg viewBox="0 0 320 190" ${F}><rect width="320" height="190" fill="#fff"/>`;
+  EXA.forEach((r,i)=>{const x=8+(i%3)*76,y=8+Math.floor(i/3)*60;s+=`<rect x="${x}" y="${y}" width="72" height="54" rx="4" fill="${['#EEF3FA','#FDF3E6','#F1F1F1','#EAF6EF'][i%4]}" stroke="#D5DBE6"/>
+    <text x="${x+5}" y="${y+12}" font-size="6.2" fill="#6B7590">${r[0].slice(0,22)}</text><text x="${x+5}" y="${y+32}" font-size="13" font-weight="700" fill="#12203B">${r[2]}</text><text x="${x+5}" y="${y+46}" font-size="7" fill="#6B7590">C1 ${r[1]} · ${r[3]}</text>
+    <polyline points="${x+44},${y+44} ${x+50},${y+36} ${x+56},${y+40} ${x+62},${y+30} ${x+68},${y+34}" fill="none" stroke="#9AA6BF" stroke-width="1.2"/>`;});
+  s+=`<rect x="238" y="8" width="74" height="174" rx="4" fill="#F7F7F7" stroke="#D5DBE6"/>`;
+  for(let i=0;i<14;i++) s+=`<rect x="244" y="${16+i*11.5}" width="${30+((i*37)%32)}" height="4" rx="2" fill="#C9CED8"/>`;
+  return s+'</svg>';
+}
+
+/* ================= GAME ENGINE ================= */
+const S={session:makeSessionId(),team:'',mi:0,si:0,scores:[0,0,0,0,0,0],hints:[0,0,0,0,0,0],errors:0,errM:[0,0,0,0,0,0],briefOK:0,start:0,elapsed:0,timer:null,unlocked:{},done:false,keyHandler:null};
+const stage=$('#stage'),overlay=$('#overlay');
+
+function showScreen(id){$$('.screen').forEach(s=>s.classList.toggle('active',s.id==='screen-'+id));$('#screen-'+id).scrollTop=0;}
+function openOverlay(node,closable){overlay.innerHTML='';overlay.append(node);overlay.classList.add('on');overlay._closable=!!closable;
+  const f=node.querySelector('.btn-primary,.btn,button');if(f)setTimeout(()=>f.focus({preventScroll:true}),60);}
+function closeOverlay(){overlay.classList.remove('on');overlay.innerHTML='';}
+overlay.addEventListener('click',e=>{if(e.target===overlay&&overlay._closable){closeOverlay();}});
+
+/* ---------- intro ---------- */
+(function intro(){
+  const cl=$('#charList');Object.keys(CHARACTERS).forEach(k=>{const c=CHARACTERS[k];cl.append(h('div',{class:'char'},avatar(k),h('div',null,h('em',null,c.role),h('h5',null,c.name),h('p',null,c.desc))));});
+  const st=$('#scoreTable');st.append(h('tr',null,h('th',null,'Mission'),h('th',null,'Suggested time'),h('th',{style:'text-align:right'},'Points')));
+  MISSIONS.forEach(m=>st.append(h('tr',null,h('td',null,(m.n<6?'Mission '+m.n+': ':'')+m.title),h('td',{class:'mono',style:'color:#8C9BB7'},m.time),h('td',{class:'n'},m.pts))));
+  st.append(h('tr',null,h('td',null,h('b',null,'Total')),h('td'),h('td',{class:'n'},'100')));
+  $$('.tabs button').forEach(b=>b.addEventListener('click',()=>{Sound.init();Sound.click();$$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$$('.tabpane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.tab));}));
+  $('#startBtn').addEventListener('click',()=>{Sound.init();startGame();});
+  $('#team').addEventListener('keydown',e=>{if(e.key==='Enter'){Sound.init();startGame();}});
+  $('#introSound').addEventListener('click',()=>{Sound.init();toggleSound();});
+  const sess=h('div',{class:'mono sess'},'Session ID · ',h('b',null,S.session));$('.hero').append(sess);
+})();
+
+function toggleSound(){Sound.muted=!Sound.muted;const id=Sound.muted?'i-mute':'i-sound';$$('#soundBtn use,#introSound use').forEach(u=>{u.setAttribute('href','#'+id);u.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href','#'+id);});if(!Sound.muted)Sound.select();toast(Sound.muted?'Sound off':'Sound on');}
+
+/* ---------- HUD ---------- */
+function renderProgress(){const p=$('#progress');p.innerHTML='';
+  MISSIONS.forEach((m,i)=>{if(i)p.append(h('div',{class:'pline'+(i<=S.mi&&(i<S.mi||S.done)?' done':'')}));
+    const cls=i<S.mi||S.done?'done':i===S.mi?'cur':'';p.append(h('div',{class:'pnode '+cls,title:m.title},h('div',{class:'b'},cls==='done'?'\u2713':(m.n<6?m.n:'F')),h('div',{class:'l'},m.short)));});}
+function updateHUD(){$('#hudScore').textContent=S.scores.reduce((a,b)=>a+b,0);const left=Math.max(0,MISSIONS[S.mi].hints.length-S.hints[S.mi]);const bd=$('#hintBadge');bd.textContent=left;bd.style.display=left?'grid':'none';}
+function tick(){S.elapsed=Math.floor((Date.now()-S.start)/1000);$('#hudTime').textContent=fmtTime(S.elapsed);}
+
+/* ---------- board ---------- */
+function renderBoard(flashId){const b=$('#board');b.innerHTML='';
+  b.append(h('h3',null,h('span',null,'Evidence Board'),h('span',{class:'mono',style:'color:#8C9BB7;font-size:.6rem'},'CASE NOVA-27')));
+  b.append(h('p',{style:'color:#8C9BB7;font-size:.82rem;margin-top:.3rem;line-height:1.4'},'Every completed mission pins a new piece of evidence.'));
+  const w=h('div',{class:'bwrap'});
+  BOARD.forEach(sec=>{const on=S.unlocked[sec.id];const m=MISSIONS[sec.m-1];
+    const el=h('div',{class:'bsec'+(on?' on':'')+(flashId===sec.id?' flash':'')},h('div',{class:'mono'},sec.label),h('p',{html:on?on:'Locked \u2014 complete Mission '+sec.m+': '+m.title+'.'}));
+    if(on){const st=h('span',{class:'stamp mini '+m.stamp[1]},m.stamp[0]);el.append(st);}
+    w.append(el);});
+  b.append(w);
+  if(S.done) b.append(h('div',{class:'board-closed'},h('span',{class:'stamp c-red stamp-in'},'CASE CLOSED')));
+  if(window.innerWidth<=1100) b.append(h('div',{style:'margin-top:1rem'},h('button',{class:'btn btn-ghost',style:'width:100%',onclick:()=>b.classList.remove('open')},'Close board')));
+}
+
+/* ---------- exhibits ---------- */
+function exhibitA(){const t=h('table',{class:'exA'});t.append(h('tr',null,h('th',null,'Metric'),h('th',null,'Cycle 1'),h('th',null,'Cycle 2'),h('th',null,'Change')));
+  EXA.forEach(r=>t.append(h('tr',null,h('td',null,r[0]),h('td',null,r[1]),h('td',null,r[2]),h('td',{class:'ch'},r[3]))));
+  return h('div',null,t,h('div',{class:'notes',html:'<b>Data integrity notes</b> · Attendance rate = Attendees \u00f7 Registrations · Completion rate = Completions \u00f7 Attendees · Applied learning is measured through a survey distributed 60 days after the program · Survey response rate: Cycle 1, 68%; Cycle 2, 64%.'}));}
+function exhibitContent(k){
+  if(k==='A') return h('div',null,h('p',{class:'instr',style:'margin-top:0'},'Nova is a four-week virtual program designed to help employees apply new digital skills in their work. After its first cycle, it expanded to a larger audience.'),exhibitA());
+  if(k==='B') return h('div',null,EXB.map(q=>h('div',{class:'quote'},q)));
+  if(k==='C') return h('ul',{class:'ops'},EXC.map(c=>h('li',null,c)));
+  return h('div',null,h('div',{class:'req'},'Should GLE expand Nova to 1,000 learners next cycle?'),h('p',{class:'instr',style:'text-align:center'},'Leadership request · Global Learning Leadership Council'));
+}
+const EX_TITLES={A:'Exhibit A · Program Performance',B:'Exhibit B · Learner Comments',C:'Exhibit C · Operational Context',D:'Exhibit D · Leadership Request'};
+function openExhibits(k='A'){Sound.init();Sound.whoosh();
+  const body=h('div');const tabs=h('div',{class:'ex-tabs'});
+  const show=kk=>{$$('button',tabs).forEach(b=>b.classList.toggle('on',b.dataset.k===kk));body.innerHTML='';body.append(h('h3',{style:'font-family:var(--f-display);font-size:1.3rem;margin-bottom:.8rem'},EX_TITLES[kk]),exhibitContent(kk));};
+  'ABCD'.split('').forEach(kk=>tabs.append(h('button',{'data-k':kk,onclick:()=>{Sound.click();show(kk);}},EX_TITLES[kk].split(' · ')[0])));
+  const m=h('div',{class:'modal glass'},h('button',{class:'hbtn mclose',onclick:closeOverlay,'aria-label':'Close'},icon('i-x')),h('div',{class:'mono kicker'},h('span',{class:'dot'}),'Case file · Evidence exhibits'),tabs,body);
+  show(k);openOverlay(m,true);}
+
+/* ---------- hints ---------- */
+function openHints(){if(S.done||!$('#screen-game').classList.contains('active'))return;Sound.init();
+  const m=MISSIONS[S.mi];const used=S.hints[S.mi];const box=h('div');
+  for(let i=0;i<used;i++) box.append(h('div',{class:'hintbox'},icon('i-bulb'),h('div',null,h('b',null,'Hint '+(i+1)+' · '),m.hints[i])));
+  const cost=used===0?2:3;
+  const btn=used<m.hints.length?h('button',{class:'btn btn-primary',onclick:()=>{S.hints[S.mi]++;Sound.hint();updateHUD();openHints();}},'Reveal hint '+(used+1)+' (\u2212'+cost+' pts)'):h('p',{class:'instr'},'No more hints for this mission.');
+  const md=h('div',{class:'modal glass',style:'width:min(640px,100%)'},h('button',{class:'hbtn mclose',onclick:closeOverlay,'aria-label':'Close'},icon('i-x')),
+    h('div',{class:'mono kicker'},h('span',{class:'dot'}),'Detective hints · '+m.code),h('h3',{style:'font-family:var(--f-display);font-size:1.4rem;margin:.6rem 0'},m.title),
+    h('p',{class:'instr'},'First hint costs 2 points; the second costs 3 more. Wrong answers you correct with the feedback are not penalized.'),box,h('div',{class:'next-row'},h('button',{class:'btn btn-ghost',onclick:closeOverlay},'Back to the case'),btn));
+  openOverlay(md,true);}
+
+/* ---------- flow ---------- */
+function startGame(){
+  S.team=($('#team').value||'').trim();S.start=Date.now();S.mi=0;S.si=0;S.done=false;
+  showScreen('game');renderProgress();renderBoard();updateHUD();tick();clearInterval(S.timer);S.timer=setInterval(tick,1000);
+  BG.boost();Sound.whoosh();showMissionIntro(0);}
+
+function showMissionIntro(i){S.mi=i;S.si=0;renderProgress();updateHUD();
+  const m=MISSIONS[i];
+  const sp=h('div',{style:'margin-top:1rem'});m.speakers.forEach((s,k)=>{const c=CHARACTERS[s[0]];const el=h('div',{class:'speech',style:'animation-delay:'+(.35+k*.35)+'s'},avatar(s[0]),h('div',{class:'bub'},h('small',null,c.name+' · '+c.role),s[1]));sp.append(el);});
+  const md=h('div',{class:'modal glass'},h('div',{class:'mono kicker'},h('span',{class:'dot'}),m.n<6?'Mission '+m.n+' of 5':'Final mission'),
+    h('div',{class:'mi-num',style:'margin-top:.8rem'},m.n<6?pad(m.n):'FIN'),h('div',{class:'mi-title'},m.title),h('div',{class:'mi-msg'},m.msg),
+    h('div',{class:'mi-meta mono'},h('span',null,'Suggested time · '+m.time),h('span',null,'Points available · '+m.pts),h('span',null,'Hints · '+m.hints.length)),sp,
+    h('div',{class:'next-row'},h('button',{class:'btn btn-primary',onclick:()=>{Sound.click();closeOverlay();renderStep();}},'Begin investigation',icon('i-arrow'))));
+  openOverlay(md,false);Sound.unlock();BG.pulse([.9,.15,.05]);}
+
+function stepFrame(m,s){
+  const ind=h('div',{class:'steps-ind'});m.steps.forEach((x,i)=>ind.append(h('i',{class:i<S.si?'ok':i===S.si?'on':''})));
+  const card=h('div',{class:'mcard glass'},h('div',{class:'mhead'},h('div',null,h('div',{class:'mono kicker'},h('span',{class:'dot'}),m.code+' · '+(m.n<6?'Mission '+m.n:'Final mission')+' · Step '+(S.si+1)+'/'+m.steps.length),h('h2',null,m.title)),ind),
+    h('p',{class:'instr'},s.instr));
+  const ex=s.exhibits||[];if(ex.length){const r=h('div',{class:'exrow'});ex.forEach(k=>r.append(h('button',{class:'exbtn',onclick:()=>openExhibits(k)},icon('i-folder'),EX_TITLES[k])));card.append(r);}
+  if(s.showA) card.append(h('div',{style:'margin:1rem 0 1.2rem'},exhibitA()));
+  card.append(h('div',{class:'question'},s.q));
+  return card;}
+
+function renderStep(){const m=MISSIONS[S.mi],s=m.steps[S.si];stage.innerHTML='';S.keyHandler=null;
+  const card=stepFrame(m,s);stage.append(card);
+  const done=(explainHTML,extra)=>{const ex=h('div',{class:'explain'},h('div',{class:'mono'},'Case note'),explainHTML?h('p',{html:explainHTML}):null);
+    if(s.core) ex.append(h('div',{class:'core'},'Core insight: '+s.core));
+    if(extra) ex.append(extra);
+    const last=S.si===m.steps.length-1;
+    const nb=h('button',{class:'btn btn-primary',onclick:()=>{Sound.click();if(last)completeMission();else{S.si++;renderStep();}}},last?'Pin evidence & close mission':'Next step',icon('i-arrow'));
+    card.append(ex,h('div',{class:'next-row'},nb));S.keyHandler=e=>{if(e.key==='Enter'){e.preventDefault();nb.click();}};
+    setTimeout(()=>ex.scrollIntoView({behavior:'smooth',block:'center'}),80);};
+  RENDER[s.type](card,s,done);
+  $('#screen-game').scrollTo({top:0,behavior:'smooth'});}
+
+function err(){S.errors++;S.errM[S.mi]++;Sound.wrong();BG.pulse([1,.2,.1]);if(navigator.vibrate)try{navigator.vibrate(60);}catch(e){}}
+function good(){Sound.correct();BG.pulse([.2,.9,.5]);}
+
+const RENDER={
+ mc(card,s,done){const box=h('div',{class:'opts'});const fb=h('div');
+  s.options.forEach((o,i)=>{const b=h('button',{class:'opt'},h('span',{class:'L'},'ABCD'[i]),o.t);
+    b.addEventListener('click',()=>{if(box.classList.contains('locked')||b.classList.contains('wrong'))return;fb.innerHTML='';
+      if(o.ok){b.classList.add('right');box.classList.add('locked');good();fb.append(h('div',{class:'fb good'},icon('i-check'),h('div',null,h('b',null,'Correct. '),o.fb)));done(s.explain);}
+      else{b.classList.add('wrong');err();fb.append(h('div',{class:'fb bad'},h('div',null,h('b',null,'Not quite. '),o.fb,' Use the feedback and try again.')));}});
+    box.append(b);});
+  card.append(box,fb);
+  S.keyHandler=e=>{const n='1234abcd'.indexOf(e.key.toLowerCase());if(n>-1){const bt=box.children[n%4];if(bt&&!bt.classList.contains('wrong')&&!box.classList.contains('locked'))bt.click();}};},
+
+ visual(card,s,done){const g=h('div',{class:'vgrid'});const fb=h('div');
+  s.options.forEach((o,i)=>{const b=h('button',{class:'vopt','aria-label':'Visual '+o.k+': '+o.t,html:visualSVG(o.k)});b.append(h('div',{class:'cap'},h('span',{class:'L'},o.k),'Visual '+o.k+': '+o.t));
+    b.addEventListener('click',()=>{if(g.classList.contains('locked')||b.classList.contains('wrong'))return;fb.innerHTML='';if(o.ok){b.classList.add('right');g.classList.add('locked');good();fb.append(h('div',{class:'fb good'},icon('i-check'),h('div',null,h('b',null,'Correct. '),o.fb)));done(s.explain);}
+      else{b.classList.add('wrong');err();fb.append(h('div',{class:'fb bad'},h('div',null,h('b',null,'Not quite. '),o.fb,' Try again.')));}});g.append(b);});
+  card.append(g,fb);
+  S.keyHandler=e=>{const n='1234abcd'.indexOf(e.key.toLowerCase());if(n>-1){const bt=g.children[n%4];if(bt&&!bt.classList.contains('wrong')&&!g.classList.contains('locked'))bt.click();}};},
+
+ classify(card,s,done){
+  const pool=h('div',{class:'pool'});const bins=h('div',{class:'bins c'+s.cats.length});
+  const fb=h('div');let sel=null;
+  const binEls={};
+  s.cats.forEach((c,i)=>{const b=h('div',{class:'bin','data-bin':c.id,role:'button',tabindex:'0','aria-label':'Place in '+c.label},h('header',null,h('span',{class:'chip '+c.cls},c.label),h('kbd',null,i+1)),h('div',{class:'def'},c.def));
+    b.addEventListener('click',e=>{if(e.target.closest('.clue')&&e.target.closest('.clue').parentNode===b)return;if(sel)place(sel,c.id);});
+    b.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&sel){e.preventDefault();place(sel,c.id);}});
+    binEls[c.id]=b;bins.append(b);});
+  const clues=shuffle(s.items).map(it=>{const el=h('button',{class:'clue'},h('span',{class:'ct'},it.t));el._it=it;el._bin=null;return el;});
+  clues.forEach(c=>pool.append(c));
+  const check=h('button',{class:'btn btn-blue',disabled:true},icon('i-search'),'Check classification');
+  function select(el){if(sel)sel.classList.remove('sel');sel=(sel===el)?null:el;if(sel){sel.classList.add('sel');Sound.select();}}
+  function place(el,bin){el.classList.remove('sel','bad');el._bin=bin;binEls[bin].append(el);sel=null;Sound.place();refresh();}
+  function refresh(){check.disabled=clues.some(c=>!c._bin);}
+  pool.addEventListener('click',e=>{if(e.target===pool&&sel){sel.classList.remove('sel');sel._bin=null;pool.append(sel);sel=null;refresh();}});
+  // pointer drag + tap
+  clues.forEach(el=>{let sx,sy,drag=false,ghost=null,pid=null;
+    el.addEventListener('pointerdown',e=>{if(el.classList.contains('locked'))return;sx=e.clientX;sy=e.clientY;drag=false;pid=e.pointerId;try{el.setPointerCapture(pid);}catch(_){}});
+    el.addEventListener('pointermove',e=>{if(pid!==e.pointerId)return;if(!drag&&Math.hypot(e.clientX-sx,e.clientY-sy)>8){drag=true;const r=el.getBoundingClientRect();ghost=el.cloneNode(true);ghost.classList.add('ghost');ghost.style.width=r.width+'px';ghost._dx=sx-r.left;ghost._dy=sy-r.top;document.body.append(ghost);el.style.opacity='.35';if(sel&&sel!==el)sel.classList.remove('sel');sel=el;}
+      if(drag){ghost.style.left=(e.clientX-ghost._dx)+'px';ghost.style.top=(e.clientY-ghost._dy)+'px';const t=document.elementFromPoint(e.clientX,e.clientY);const bb=t&&t.closest('[data-bin]');Object.values(binEls).forEach(x=>x.classList.toggle('hot',x===bb));}});
+    const end=e=>{if(pid!==e.pointerId)return;pid=null;try{el.releasePointerCapture(e.pointerId);}catch(_){}
+      if(drag){ghost.remove();el.style.opacity='';Object.values(binEls).forEach(x=>x.classList.remove('hot'));const t=document.elementFromPoint(e.clientX,e.clientY);const bb=t&&t.closest('[data-bin]');const pl=t&&t.closest('.pool');
+        if(bb)place(el,bb.dataset.bin);else if(pl){el._bin=null;pool.append(el);sel=null;el.classList.remove('sel');refresh();}else{el.classList.remove('sel');sel=null;}}
+      else if(e.type==='pointerup'){select(el);} drag=false;};
+    el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+    el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(el);}});
+    el.addEventListener('click',e=>{e.stopPropagation();if(e.detail===0)return;});
+  });
+  check.addEventListener('click',()=>{let wrong=0;fb.innerHTML='';
+    clues.forEach(c=>{if(c.classList.contains('locked'))return;
+      if(c._bin===c._it.c){c.classList.add('locked');c.disabled=true;c.append(h('span',{class:'cfb'},'\u2713 '+c._it.fb));}
+      else{wrong++;c.classList.add('bad');c._bin=null;pool.append(c);}});
+    refresh();
+    if(wrong){S.errors+=wrong;S.errM[S.mi]+=wrong;Sound.wrong();BG.pulse([1,.2,.1]);
+      fb.append(h('div',{class:'fb bad'},h('div',null,h('b',null,wrong+(wrong>1?' items need':' item needs')+' another look. '),'Correct placements are locked in green. Re-read the category definitions and try again.')));}
+    else{good();check.remove();fb.append(h('div',{class:'fb good'},icon('i-check'),h('div',null,h('b',null,'All evidence correctly classified.'))));
+      let extra=null;if(s.thresholds){const t=h('table',{class:'t',style:'margin-top:.8rem;color:var(--ink)'});t.append(h('tr',null,h('th',null,'Metric'),h('th',{style:'text-align:right'},'Proposed game threshold')));
+        [['Learner Satisfaction','\u2265 85%'],['Applied Learning After 60 Days','\u2265 60%'],['Reported Manager Support','\u2265 65%'],['Completion Rate','\u2265 82%']].forEach(r=>t.append(h('tr',null,h('td',{style:'border-color:#DCD8D0'},r[0]),h('td',{class:'n',style:'border-color:#DCD8D0'},r[1]))));extra=t;}
+      done(s.explain,extra);}});
+  card.append(h('div',{class:'mono',style:'color:#8C9BB7;margin-bottom:.5rem'},'Evidence to classify'),pool,bins,h('div',{class:'next-row'},check),fb);
+  S.keyHandler=e=>{const n=parseInt(e.key,10);if(sel&&n>=1&&n<=s.cats.length){place(sel,s.cats[n-1].id);}};
+ },
+
+ story(card,s,done){const wrap=h('div',{class:'story'});const fb=h('div');const rows=[];
+  s.rows.forEach(r=>{const cards=h('div',{class:'scards'});const row=h('div',{class:'srow'},h('div',{class:'slabel'},h('b',null,r.k),h('small',null,r.sub)),cards);row._sel=null;row._solved=false;
+    shuffle(r.cards).forEach(c=>{const b=h('button',{class:'scard'},c.t);b._c=c;b.addEventListener('click',()=>{if(row._solved)return;$$('.scard',cards).forEach(x=>x.classList.remove('sel','no'));b.classList.add('sel');row._sel=b;Sound.select();const f=row.querySelector('.rowfb');if(f)f.remove();refresh();});cards.append(b);});
+    rows.push(row);wrap.append(row);});
+  const check=h('button',{class:'btn btn-blue',disabled:true},icon('i-search'),'Check the story');
+  function refresh(){check.disabled=rows.some(r=>!r._solved&&!r._sel);}
+  check.addEventListener('click',()=>{let wrong=0;fb.innerHTML='';
+    rows.forEach(r=>{if(r._solved)return;const c=r._sel._c;
+      if(c.ok){r._solved=true;r.classList.add('solved');r._sel.classList.remove('sel');r._sel.classList.add('ok');}
+      else{wrong++;r._sel.classList.add('no');r.append(h('div',{class:'rowfb'},'\u2717 '+c.fb));r._sel.classList.remove('sel');r._sel=null;}});
+    refresh();
+    if(wrong){S.errors+=wrong;S.errM[S.mi]+=wrong;Sound.wrong();BG.pulse([1,.2,.1]);fb.append(h('div',{class:'fb bad'},h('div',null,h('b',null,'The story is not ready yet. '),'Solved elements are locked. Review the feedback on each remaining element.')));}
+    else{good();check.remove();
+      const narr=h('div',{class:'narr'});s.rows.forEach(r=>{const c=r.cards.find(x=>x.ok);narr.append(h('p',null,h('b',null,r.k),c.t));});
+      done('Your complete data story:',narr);}});
+  card.append(wrap,h('div',{class:'next-row'},check),fb);},
+
+ briefing(card,s,done){const wrap=h('div',{class:'brief'});const picks=[];
+  s.crit.forEach((c,i)=>{const pair=shuffle([{t:c.good,ok:true},{t:c.bad,ok:false}]);const pc=h('div',{class:'bpair'});const res=h('span',{class:'bres mono'},'2 pts');
+    const blk=h('div',{class:'bcrit'},h('header',null,h('b',null,(i+1)+'. '+c.k),res),pc);blk._res=res;
+    pair.forEach(p=>{const b=h('button',{class:'scard'},p.t);b._p=p;b.addEventListener('click',()=>{if(blk._locked)return;$$('.scard',pc).forEach(x=>x.classList.remove('sel'));b.classList.add('sel');picks[i]=b;Sound.select();submit.disabled=picks.filter(Boolean).length<s.crit.length;});pc.append(b);});
+    wrap.append(blk);});
+  const submit=h('button',{class:'btn btn-primary',disabled:true},icon('i-send'),'Deliver the briefing');
+  submit.addEventListener('click',()=>{let ok=0;$$('.bcrit',wrap).forEach((blk,i)=>{blk._locked=true;const b=picks[i];
+      if(b._p.ok){ok++;b.classList.remove('sel');b.classList.add('ok');blk._res.textContent='+2 \u2713';blk._res.style.color='#4FD98F';}
+      else{b.classList.add('no');blk._res.textContent='0 \u2717';blk._res.style.color='#FF6B5E';const other=$$('.scard',blk).find(x=>x!==b);other.classList.add('ok');S.errors++;S.errM[S.mi]++;}
+      $$('.scard',blk).forEach(x=>x.style.pointerEvents='none');});
+    S.briefOK=ok;submit.remove();ok>=4?good():(ok>=2?Sound.select():Sound.wrong());
+    const mb=h('div',{class:'narr',style:'font-size:.98rem'});MODEL_BRIEFING.forEach(p=>mb.append(h('p',null,p)));
+    done('<strong>'+ok+' of 5 criteria met.</strong> Compare your briefing with the model leadership briefing:',mb);});
+  card.append(wrap,h('div',{class:'next-row'},submit));}
+};
+
+function missionPoints(i){const m=MISSIONS[i];const pen=[0,2,5][S.hints[i]]||0;const base=i===5?S.briefOK*2:m.pts;return Math.max(0,base-pen);}
+
+function completeMission(){const i=S.mi,m=MISSIONS[i];S.scores[i]=missionPoints(i);updateHUD();
+  if(m.board){S.unlocked[m.board]=m.unlock;}
+  const last=i===MISSIONS.length-1;if(last){S.done=true;}
+  renderBoard(m.board);renderProgress();
+  BG.pulse([.3,.8,1]);BG.boost();
+  const pen=[0,2,5][S.hints[i]]||0;
+  const md=h('div',{class:'modal glass unlock'},h('div',{class:'mono kicker',style:'justify-content:center'},h('span',{class:'dot'}),last?'Investigation complete':'Evidence unlocked · '+(BOARD.find(b=>b.id===m.board)||{}).label),
+    h('div',{style:'margin-top:1.2rem'},h('span',{class:'stamp big stamp-in '+m.stamp[1]},m.stamp[0])),
+    h('div',{class:'pts'},'+'+S.scores[i]),h('div',{class:'mono',style:'color:#8C9BB7'},'of '+m.pts+' points'+(pen?' · hint penalty \u2212'+pen:'')+(S.errM[i]?' · '+S.errM[i]+' corrected attempt'+(S.errM[i]>1?'s':''):'')),
+    m.unlock?h('div',{class:'ecard'},h('span',{class:'pin'}),h('div',{class:'mono'},'Pinned to the Evidence Board · '+(BOARD.find(b=>b.id===m.board)||{}).label),h('p',{html:m.unlock})):
+      h('div',{class:'ecard'},h('span',{class:'pin'}),h('div',{class:'mono'},'Final game message'),h('p',null,h('b',null,'The strongest data story is not the one with the most numbers. '),'It is the one that helps the audience understand what happened, why it may be happening, why it matters and what should happen next.')),
+    h('div',{class:'next-row',style:'justify-content:center;margin-top:1.6rem'},h('button',{class:'btn btn-primary',onclick:()=>{Sound.click();closeOverlay();if(last)endGame();else showMissionIntro(i+1);}},last?'See case results':'Next mission',icon('i-arrow'))));
+  openOverlay(md,false);setTimeout(()=>Sound.stamp(),120);setTimeout(()=>Sound.unlock(),500);
+  S.keyHandler=null;}
+
+/* ---------- END ---------- */
+function resultCode(total,tier){
+  const resultado=total>=85?'caso_cerrado':total>=50?'completado':'caso_reabierto';
+  const f=[['juego',GAME_ID],['resultado',resultado],['tiempo_seg',S.elapsed],['sesion',S.session],['puntaje',total],['nivel',tier.id],
+    ['m1',S.scores[0]],['m2',S.scores[1]],['m3',S.scores[2]],['m4',S.scores[3]],['m5',S.scores[4]],['briefing',S.scores[5]],
+    ['criterios_briefing',S.briefOK],['errores',S.errors],['pistas',S.hints.reduce((a,b)=>a+b,0)]];
+  return f.map(x=>x[0]+'='+x[1]).join('|');}
+
+function copyText(t){if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t);
+  return new Promise((res,rej)=>{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.append(ta);ta.select();ta.setSelectionRange(0,t.length);
+    try{document.execCommand('copy')?res():rej();}catch(e){rej(e);}ta.remove();});}
+
+function endGame(){clearInterval(S.timer);tick();S.keyHandler=null;
+  const total=S.scores.reduce((a,b)=>a+b,0);const tier=TIERS.find(t=>total>=t.min);const code=resultCode(total,tier);
+  BG.mood(total>=85?[.3,1,.6]:total>=70?[.35,.72,1]:[1,.6,.2]);BG.pulse([1,1,1]);Sound.win();
+  const scr=$('#screen-end');scr.innerHTML='';
+  const C=2*Math.PI*62;
+  const ring=h('div',{class:'ring',html:`<svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="12"/>
+    <circle id="ringArc" cx="75" cy="75" r="62" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" transform="rotate(-90 75 75)" style="transition:stroke-dashoffset 1.6s cubic-bezier(.2,.8,.2,1)"/>
+    <defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#EB1700"/><stop offset="1" stop-color="#FF8A6A"/></linearGradient></defs>
+    <text x="75" y="80" text-anchor="middle" font-family="Aptos Display,Segoe UI,sans-serif" font-size="40" font-weight="800" fill="#fff" id="ringNum">0</text>
+    <text x="75" y="102" text-anchor="middle" font-family="Courier New,monospace" font-size="10" fill="#8C9BB7" letter-spacing="2">/ 100 PTS</text></svg>`});
+  ring.append(h('div',null,h('div',{class:'mono',style:'color:#8C9BB7'},S.team?'Detective team':'Detective'),h('div',{style:'font-family:var(--f-display);font-size:1.5rem;font-weight:800'},S.team||'GLE Data Investigation Unit'),h('div',{class:'mono',style:'color:#8C9BB7;margin-top:.4rem'},'Session · '+S.session)));
+  const bd=h('div',{class:'breakdown'});MISSIONS.forEach((m,i)=>{const bar=h('i');bd.append(h('div',{class:'brow'},h('span',null,(m.n<6?'M'+m.n+' · ':'')+m.short),h('div',{class:'bar'},bar),h('span',{class:'v'},S.scores[i]+'/'+m.pts)));setTimeout(()=>{bar.style.width=(S.scores[i]/m.pts*100)+'%';},300+i*120);});
+  const verdict=h('div',{class:'verdict glass'},h('div',{class:'mono kicker'},h('span',{class:'dot'}),'Case NOVA-27 · Final verdict'),
+    h('div',{style:'margin-top:1rem'},h('span',{class:'stamp big stamp-in '+tier.cls},tier.stamp)),h('h1',null,tier.title),h('p',null,tier.text),ring,
+    h('div',{class:'kstats'},h('div',{class:'kstat'},h('b',null,fmtTime(S.elapsed)),h('span',null,'Time')),h('div',{class:'kstat'},h('b',null,S.errors),h('span',null,'Corrected attempts')),h('div',{class:'kstat'},h('b',null,S.hints.reduce((a,b)=>a+b,0)),h('span',null,'Hints used'))),bd);
+  const copyBtn=h('button',{class:'btn btn-copy'},icon('i-copy'),'Copy code');
+  copyBtn.addEventListener('click',()=>{Sound.init();copyText(code).then(()=>{copyBtn.classList.add('done');copyBtn.lastChild.textContent='Code copied';Sound.correct();toast('Result code copied to clipboard');})
+    .catch(()=>{const r=document.createRange();r.selectNodeContents($('.codebox'));const se=getSelection();se.removeAllRanges();se.addRange(r);toast('Press Ctrl+C / \u2318+C to copy the selected code');});});
+  const regBtn=h('a',{class:'btn btn-primary',href:FORM_URL,target:'_blank',rel:'noopener noreferrer',onclick:()=>Sound.click()},icon('i-send'),'Register results');
+  const reg=h('div',{class:'register glass'},h('div',{class:'mono kicker'},h('span',{class:'dot'}),'Register your results'),h('h2',null,'Your case result code'),
+    h('div',{class:'codebox',tabindex:'0'},code),
+    h('ol',{class:'reg-steps'},h('li',null,h('span',null,'Click ',h('b',null,'Copy code'),' to copy the full result code.')),h('li',null,h('span',null,'Click ',h('b',null,'Register results'),' to open the Microsoft Forms registration form.')),
+      h('li',null,h('span',null,h('b',null,'Paste the copied code'),' into the corresponding field of the form and ',h('b',null,'submit your response'),'.'))),
+    h('div',{class:'reg-btns'},copyBtn,regBtn),
+    h('div',{class:'notes'},'Code fields: juego · resultado · tiempo_seg · sesion · puntaje · nivel · m1–m5 · briefing · criterios_briefing · errores · pistas'),
+    h('div',{class:'next-row',style:'justify-content:flex-start'},h('button',{class:'btn btn-ghost',onclick:()=>location.reload()},'Play again (new session)')));
+  const lg=h('div',{class:'lgrid'});LEARNINGS.forEach((l,i)=>lg.append(h('div',{class:'lcard',style:'animation-delay:'+(i*.08)+'s'},h('div',{class:'n'},pad(i+1)),h('h4',null,l[0].toUpperCase()),h('p',null,l[1]))));
+  const chain=h('div',{class:'chain glass'});['DATA','INSIGHT','STORY','DECISION','VALUE'].forEach((w,i)=>{if(i)chain.append(h('i',null,'\u2192'));chain.append(h('span',{style:i===4?'color:var(--red)':''},w));});
+  scr.append(h('div',{class:'end'},h('div',{class:'end-top'},verdict,reg),
+    h('div',{class:'learn'},h('h3',null,'Key learnings'),lg),chain,
+    h('p',{class:'closing'},'Data creates potential. Insights create understanding. Stories create clarity. Decisions create action. ',h('b',null,'Action creates value.'))));
+  showScreen('end');
+  setTimeout(()=>{const a=$('#ringArc');if(a)a.style.strokeDashoffset=C*(1-total/100);let v=0;const n=$('#ringNum');const iv=setInterval(()=>{v=Math.min(total,v+Math.max(1,Math.ceil(total/40)));if(n)n.textContent=v;if(v>=total)clearInterval(iv);},35);},250);
+}
+
+/* ---------- global controls ---------- */
+$('#hintBtn').addEventListener('click',openHints);
+$('#exBtn').addEventListener('click',()=>openExhibits(((MISSIONS[S.mi].steps[S.si]||{}).exhibits||['A'])[0]));
+$('#boardBtn').addEventListener('click',()=>{Sound.click();$('#board').classList.toggle('open');});
+$('#soundBtn').addEventListener('click',()=>{Sound.init();toggleSound();});
+document.addEventListener('pointerdown',()=>Sound.init(),{once:true});
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  const k=e.key.toLowerCase();
+  if(overlay.classList.contains('on')){if(k==='escape'&&overlay._closable)closeOverlay();
+    else if(k==='enter'&&!overlay._closable){const b=overlay.querySelector('.btn-primary');if(b&&document.activeElement!==b){e.preventDefault();b.click();}}return;}
+  if(!$('#screen-game').classList.contains('active'))return;
+  if(k==='m'){Sound.init();toggleSound();return;}
+  if(k==='h'){openHints();return;}
+  if(k==='x'){$('#exBtn').click();return;}
+  if(k==='b'){$('#board').classList.toggle('open');return;}
+  if(S.keyHandler&&!(e.target.classList&&(e.target.classList.contains('clue')||e.target.classList.contains('bin'))&&(k==='enter'||k===' ')))S.keyHandler(e);
+});
+
+</script>
+</body>
+</html>
